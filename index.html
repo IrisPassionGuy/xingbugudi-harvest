@@ -141,6 +141,9 @@ a{color:var(--green);text-decoration:none}
 .rc-ing.miss{background:#fdecec;color:#a04545;border:1px dashed #e4b6b6}
 .rc-can-badge{margin-left:auto;background:var(--leaf);color:#fff;border-radius:999px;padding:1px 10px;font-size:.72rem}
 .rc-miss-badge{margin-left:auto;background:#f4f1e6;color:#8a8468;border-radius:999px;padding:1px 10px;font-size:.72rem}
+.rc-card.locked{opacity:.55}
+.rc-lock{background:#ececec;color:#8a8a8a}
+.rc-unlocked{background:#e4f0dc;color:#3f6b3f;border:1px solid #bcd8ac}
 .rc-empty{color:var(--ink-soft);font-size:.9rem;padding:20px 0}
 .rc-foot{font-size:.78rem;color:var(--ink-soft);margin-top:14px}
 
@@ -226,11 +229,12 @@ footer .foot-title{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;color:#f
       <div class="rc-row"><span class="rc-label"><span>难度</span></span><span class="rc-row" id="rcDiff"></span></div>
       <div class="rc-row"><span class="rc-label"><span>来源</span></span><span class="rc-row" id="rcSrc"></span></div>
       <div class="rc-row"><span class="rc-label"><span>只看</span></span><span class="rc-row" id="rcOnly"></span></div>
+      <div class="rc-row"><span class="rc-label"><span>解锁</span></span><span class="rc-row" id="rcUnl"></span></div>
       <div id="rcIngs"></div>
     </div>
     <p class="sec-sub" id="rcCount" style="margin-bottom:14px"></p>
     <div class="rc-grid" id="rcGrid"></div>
-    <p class="rc-foot"><span>口径：分类归属（番茄→蔬菜、菠萝→水果等）与自由菜谱档位为推断，以游戏内为准；「素食/荤菜」为通用槽。奇迹盛宴＝对应厨具类型概率产出（体力180）；神秘的菜＝失败产物，均不参与匹配。秘方需先触发友邻/节日事件解锁。</span></p>
+    <p class="rc-foot"><span>口径：分类归属（番茄→蔬菜、菠萝→水果等）与自由菜谱档位为推断，以游戏内为准；「素食/荤菜」为通用槽。奇迹盛宴＝对应厨具类型概率产出（体力180）；神秘的菜＝失败产物，均不参与匹配。秘方需先触发友邻/节日事件解锁。解锁状态＝12-08 游戏内菜谱书截图（煮锅15/烤箱9/榨汁机6，共30）。</span></p>
   </section>
 
   <!-- ===== 统计 ===== -->
@@ -568,7 +572,9 @@ const RC_GROUPS = [
   ['水产',['鱼','海鱼','河鱼','虾','蟹','贝','龙虾','海胆','海鲜','海岸生物']]
 ];
 const RC_BAG = ['番茄','菠萝','火龙果','樱桃','无花果','芒果','苹果','小麦','鲜花','鱼','海鱼','河鱼','虾','蟹','贝','龙虾','海胆','海鲜'];
-const rcState = { pot:'全部', diff:'全部', src:'全部', only:false, q:'' };
+/* 12-08 游戏内菜谱书已解锁（截图口径：煮锅15/烤箱9/榨汁机6） */
+const RC_UNLOCKED = new Set(['乡野粥','谷物粥','暖暖阳汤面','蒸海鲜','四时蔬果汤','海鲜粥','拾贝粥','鲜果叻沙海鲜','沁凉水果面','海鲜大铺面','时鱼汤','炒鲜蔬','家常什锦砂锅','珍稀什锦砂锅','梦幻什锦砂锅','鱼香焗饭','菠香烤鱼串','炽汁多果烤串','果酥烤鱼','蔬风烤鱼','海烩焗饭','家常什锦烧烤','珍稀什锦烧烤','梦幻什锦烧烤','绚烂果汁','青蔬果汁','恬恬米果酿','家常什锦饮','珍稀什锦饮','梦幻什锦饮']);
+const rcState = { pot:'全部', diff:'全部', src:'全部', unl:'全部', only:false, q:'' };
 const rcSel = new Set();
 const rcSrcOf = r => r[6]==='' ? '常驻' : (r[6]==='自由' ? '自由组合' : '友邻秘方');
 function rcSlotOk(slot, sel){
@@ -588,6 +594,7 @@ function rcRenderControls(){
   rcChips($('rcDiff'), ['全部','简单','招牌','宴客','自由'], rcState.diff, v=>{ rcState.diff=v; rcRender(); });
   rcChips($('rcSrc'), ['全部','常驻','友邻秘方','自由组合'], rcState.src, v=>{ rcState.src=v; rcRender(); });
   rcChips($('rcOnly'), ['全部','只看食材齐'], rcState.only?'只看食材齐':'全部', v=>{ rcState.only=(v==='只看食材齐'); rcRender(); });
+  rcChips($('rcUnl'), ['全部','已解锁','未解锁'], rcState.unl, v=>{ rcState.unl=v; rcRender(); });
   $('rcIngs').innerHTML = RC_GROUPS.map(g=>'<div class="rc-ing-group"><span class="rc-ing-name"><span>'+esc(g[0])+'</span></span><span class="rc-row" data-g="'+esc(g[0])+'">'+g[1].map(t=>'<button class="rc-chip ing'+(rcSel.has(t)?' on':'')+'" data-v="'+esc(t)+'"><span>'+esc(t)+'</span></button>').join('')+'</span></div>').join('');
   $('rcIngs').onclick = e=>{ const b=e.target.closest('.rc-chip'); if(!b) return; const t=b.dataset.v; rcSel.has(t)?rcSel.delete(t):rcSel.add(t); rcRender(); };
 }
@@ -598,11 +605,13 @@ function rcRender(){
     .filter(x => (rcState.pot==='全部'||x.r[4]===rcState.pot)
       && (rcState.diff==='全部'||x.r[5]===rcState.diff)
       && (rcState.src==='全部'||rcSrcOf(x.r)===rcState.src)
+      && (rcState.unl==='全部'||(rcState.unl==='已解锁')===RC_UNLOCKED.has(x.r[0]))
       && (!rcState.only || (rcSel.size>0 && x.miss===0))
       && (!q || x.r[0].includes(q) || x.r[1].some(s=>s.includes(q)) || (x.r[3]||'').includes(q)));
   list.sort((a,b)=> (rcSel.size ? a.miss-b.miss : 0) || (b.r[2]||0)-(a.r[2]||0));
   const canN = rcSel.size ? list.filter(x=>x.miss===0).length : 0;
-  $('rcCount').innerHTML = '<span>共 '+list.length+' 道'+(rcSel.size?' · 食材齐 '+canN+' 道（已选 '+rcSel.size+' 种食材）':' · 勾选食材后显示匹配')+'</span>';
+  const unlN = list.filter(x=>RC_UNLOCKED.has(x.r[0])).length;
+  $('rcCount').innerHTML = '<span>共 '+list.length+' 道 · 已解锁 '+unlN+' 道'+(rcSel.size?' · 食材齐 '+canN+' 道（已选 '+rcSel.size+' 种食材）':'')+'</span>';
   $('rcGrid').innerHTML = list.length ? list.map(x=>{
     const r=x.r, can = rcSel.size>0 && x.miss===0;
     const badge = rcSel.size ? (can?'<span class="rc-can-badge"><span>食材齐</span></span>':'<span class="rc-miss-badge"><span>差 '+x.miss+' 料</span></span>') : '';
@@ -612,7 +621,9 @@ function rcRender(){
     }).join('');
     const src = r[6] && r[6]!=='自由' ? '<span class="rc-tag rc-src"><span>'+esc(r[6])+'</span></span>' : '';
     const diff = r[5] ? '<span class="rc-tag rc-d-'+esc(r[5])+'"><span>'+esc(r[5])+'</span></span>' : '';
-    return '<div class="rc-card'+(can?' can':'')+'"><div class="rc-head"><span class="rc-name"><span>'+esc(r[0])+'</span></span>'+diff+src+badge+'</div>'
+    const unl = RC_UNLOCKED.has(r[0]);
+    const lock = unl?'<span class="rc-tag rc-unlocked"><span>已解锁</span></span>':'<span class="rc-tag rc-lock"><span>未解锁</span></span>';
+    return '<div class="rc-card'+(can?' can':'')+(unl?'':' locked')+'"><div class="rc-head"><span class="rc-name"><span>'+esc(r[0])+'</span></span>'+diff+src+lock+badge+'</div>'
       + '<div class="rc-meta"><span>'+esc(r[4])+'</span><span>体力 '+(r[2]!=null?r[2]:'—')+'</span>'+(r[3]?'<span>'+esc(r[3])+'</span>':'')+'</div>'
       + '<div class="rc-ings">'+ings+'</div></div>';
   }).join('') : '<p class="rc-empty"><span>没有匹配的菜谱，换个筛选或补点食材试试。</span></p>';
