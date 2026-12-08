@@ -170,6 +170,19 @@ a{color:var(--green);text-decoration:none}
 .nav-links .tab.on{background:var(--green);color:#fff;border-radius:999px;padding:4px 12px}
 .subnav{border-top:1px dashed var(--line);padding-top:6px;margin-top:6px}
 .subnav .nav-links a{font-size:.82rem}
+.layout{display:flex;gap:18px;max-width:1180px;margin:0 auto;padding:0 16px;align-items:flex-start}
+.side{position:sticky;top:70px;width:190px;flex:0 0 190px;display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 4px 14px rgba(88,129,87,.07)}
+.side h4{font-size:.78rem;color:var(--ink-soft);margin:6px 0 2px;letter-spacing:.05em}
+.side button{text-align:left;border:none;background:none;padding:7px 10px;border-radius:10px;font-size:.9rem;color:var(--ink);cursor:pointer}
+.side button:hover{background:#f2efdf}
+.side button.on{background:var(--green);color:#fff}
+.content{flex:1;min-width:0}
+.section,.hero{scroll-margin-top:84px}
+@media (max-width:900px){
+  .layout{flex-direction:column}
+  .side{position:static;width:100%;flex:none;flex-direction:row;flex-wrap:wrap;align-items:center}
+  .side h4{margin:0 6px 0 0}
+}
 
 /* ===== 相册 ===== */
 .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
@@ -194,24 +207,26 @@ footer .foot-title{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;color:#f
 </head>
 <body>
 
-<!-- ===== 吸顶导航 + Tab 工具栏 ===== -->
+<!-- ===== 吸顶品牌栏 ===== -->
 <header class="topnav">
   <div class="nav-inner">
     <a class="brand" href="#top" id="brandLink"><span>🌱 星布谷地 · 收获日记</span></a>
-    <nav class="nav-links" id="tabBar">
-      <a href="#recipes" class="tab on" data-view="recipes"><span>🍳 食谱工具</span></a>
-      <a href="#top" class="tab" data-view="diary"><span>🌾 收获日记</span></a>
-    </nav>
-  </div>
-  <div class="nav-inner subnav" id="diarySubNav" hidden>
-    <nav class="nav-links">
-      <a href="#today"><span>今日收获</span></a>
-      <a href="#log"><span>收获日志</span></a>
-      <a href="#stats"><span>统计</span></a>
-      <a href="#gallery"><span>星球相册</span></a>
-    </nav>
   </div>
 </header>
+
+<!-- ===== 左侧拆分侧边栏 + 右侧独立视图 ===== -->
+<div class="layout">
+<aside class="side" id="sideNav">
+  <h4><span>🍳 食谱工具</span></h4>
+  <button data-view="recipes" data-target="recipes" class="on"><span>炉灶模拟</span></button>
+  <button data-view="recipes" data-target="book"><span>背包 & 菜谱书</span></button>
+  <h4><span>🌾 收获日记</span></h4>
+  <button data-view="diary" data-target="today"><span>今日收获</span></button>
+  <button data-view="diary" data-target="log"><span>收获日志</span></button>
+  <button data-view="diary" data-target="stats"><span>统计</span></button>
+  <button data-view="diary" data-target="gallery"><span>星球相册</span></button>
+</aside>
+<div class="content">
 
 <!-- ===== 视图：食谱工具（置顶默认） ===== -->
 <div id="viewRecipes" class="view">
@@ -230,7 +245,7 @@ footer .foot-title{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;color:#f
       <div class="st-result" id="stResult"></div>
       <div class="st-shelf" id="stShelf"></div>
     </div>
-    <div class="sec-head" style="margin-top:26px">
+    <div class="sec-head" id="book" style="margin-top:26px">
       <h2 style="font-size:1.15rem"><span>我的背包 & 菜谱书</span></h2>
       <p class="sec-sub"><span>勾选拥有的食材、点菜谱卡「标解锁」维护解锁 · 自动本地保存</span></p>
     </div>
@@ -314,6 +329,8 @@ footer .foot-title{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;color:#f
   </section>
 </main>
 </div><!-- /viewDiary -->
+</div><!-- /content -->
+</div><!-- /layout -->
 
 <!-- ===== 页脚 ===== -->
 <footer>
@@ -733,16 +750,17 @@ $('rcGrid').onclick = e=>{ const b=e.target.closest('[data-un]'); if(!b) return;
 $('rcSearch').addEventListener('input', e=>{ rcState.q=e.target.value; rcRender(); });
 $('rcSeed').onclick = ()=>{ bagSet.clear(); RC_BAG.forEach(t=>bagSet.add(t)); unlSet.clear(); RC_UNLOCKED.forEach(t=>unlSet.add(t)); rcSave(); rcAll(); };
 $('rcReset').onclick = ()=>{ bagSet.clear(); unlSet.clear(); rcStore.stove={pot:'煮锅',slots:[]}; rcSave(); rcAll(); };
-/* ----- 顶部 Tab 视图切换 ----- */
-function setView(v){
+/* ----- 左侧侧边栏视图切换 ----- */
+function setView(v, target){
   $('viewRecipes').hidden = (v!=='recipes');
   $('viewDiary').hidden = (v!=='diary');
-  $('diarySubNav').hidden = (v!=='diary');
-  document.querySelectorAll('#tabBar .tab').forEach(a=>a.classList.toggle('on', a.dataset.view===v));
+  const t = target || (v==='recipes' ? 'recipes' : 'today');
+  document.querySelectorAll('#sideNav button').forEach(b=>b.classList.toggle('on', b.dataset.view===v && b.dataset.target===t));
   try{ localStorage.setItem('xbgd_view', v); }catch(e){}
+  return t;
 }
-$('tabBar').onclick = e=>{ const a=e.target.closest('.tab'); if(!a) return; e.preventDefault(); setView(a.dataset.view); window.scrollTo({top:0}); };
-$('brandLink').onclick = e=>{ e.preventDefault(); setView('diary'); window.scrollTo({top:0}); };
+$('sideNav').onclick = e=>{ const b=e.target.closest('button'); if(!b) return; const t=setView(b.dataset.view, b.dataset.target); const el=document.getElementById(t); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); };
+$('brandLink').onclick = e=>{ e.preventDefault(); setView('diary','today'); window.scrollTo({top:0}); };
 rcAll();
 setView((()=>{ try{ return localStorage.getItem('xbgd_view')||'recipes'; }catch(e){ return 'recipes'; } })());
 </script>
