@@ -231,9 +231,9 @@ const HARVEST_DATA = [
   {
     date: '2026-12-08', weather: null,
     flowers: [{name:'淡粉雏菊',count:1,quality:'待确认'},{name:'炽橙向日葵',count:1,quality:'蓝'},{name:'奶桃帝王花',count:2,quality:'蓝'},{name:'紫霞月季',count:1,quality:'蓝'}],
-    orders: null,
-    income: null,
-    note: '杂交丰收日：4 种 5 朵。紫霞月季为蓝档，凑 2 朵自交出黑绒（紫）；淡粉雏菊不在杂交表内待确认。背包已备成熟奇异水稻+丰硕水稻，果王四格材料齐。碎钱余额 1686。'
+    orders: 3,
+    income: {coins:465, footprints:null, scope:'星订单'},
+    note: '杂交丰收日：4 种 5 朵。紫霞月季为蓝档，凑 2 朵自交出黑绒（紫）；淡粉雏菊不在杂交表内待确认。背包已备成熟奇异水稻+丰硕水稻，果王四格材料齐。星订单 3 单全 3 星（缇卡/云果/伊佐奇），订单收入 465 碎钱含速递费 15，配送能力 Lv.3；背包截图时碎钱余额 1686。'
   }
 ];
 /* ========================== 数据区结束 ========================== */
@@ -289,8 +289,8 @@ function chipHtml(it){
   const inc = latest.income;
   html += '<div class="t-card income"><div class="t-head"><span class="t-icon">✨</span><span class="t-title">今日收入</span></div><div class="income-row">'
     + (inc
-      ? '<span class="income-item"><span class="income-num">+'+inc.coins+'</span><span class="income-label">碎钱</span></span>'
-        + '<span class="income-item"><span class="income-num">+'+inc.footprints+'</span><span class="income-label">足迹</span></span>'
+      ? '<span class="income-item"><span class="income-num">+'+(inc.coins!=null?inc.coins:'--')+'</span><span class="income-label">碎钱'+(inc.scope?'·'+esc(inc.scope):'')+'</span></span>'
+        + '<span class="income-item"><span class="income-num">'+(inc.footprints!=null?'+'+inc.footprints:'--')+'</span><span class="income-label">足迹'+(inc.footprints!=null?'':'未记录')+'</span></span>'
       : '<span class="income-item"><span class="income-num">--</span><span class="income-label">未记录</span></span>')
     + '</div></div>';
   $('todayGrid').innerHTML = html;
@@ -303,14 +303,14 @@ function chipHtml(it){
       '<div class="cat-row"><span class="cat-icon">'+c.icon+'</span><span class="cat-name">'+c.name+'</span><span class="chips">'+d[c.key].map(chipHtml).join('')+'</span></div>'
     ).join('');
     const orders = d.orders ? '<div class="cat-row"><span class="cat-icon">📦</span><span class="cat-name">星订单</span><span class="chips"><span class="chip">完成 ×'+d.orders+'</span></span></div>' : '';
-    return '<article class="log-card"><div class="log-head"><span class="log-date">'+fmtDate(d.date)+'</span><span class="log-weather">'+(WEATHER_ICON[d.weather]||'🌤️')+' '+esc(d.weather||'未记录')+'</span><span class="log-income">'+(d.income?'💰 碎钱 +'+d.income.coins+' · 👣 足迹 +'+d.income.footprints:'💰 收入未记录')+'</span></div><div class="log-cats">'+cats+orders+'</div><p class="log-note">'+esc(d.note)+'</p></article>';
+    return '<article class="log-card"><div class="log-head"><span class="log-date">'+fmtDate(d.date)+'</span><span class="log-weather">'+(WEATHER_ICON[d.weather]||'🌤️')+' '+esc(d.weather||'未记录')+'</span><span class="log-income">'+(d.income?'💰 碎钱 +'+(d.income.coins!=null?d.income.coins:'--')+(d.income.scope?'('+d.income.scope+')':'')+' · 👣 足迹 '+(d.income.footprints!=null?'+'+d.income.footprints:'未记录'):'💰 收入未记录')+'</span></div><div class="log-cats">'+cats+orders+'</div><p class="log-note">'+esc(d.note)+'</p></article>';
   }).join('');
 })();
 
 /* ----- 统计 ----- */
 (function(){
   const t = sorted.reduce((a,d)=>{
-    a.coins+=d.income?d.income.coins:0; a.foot+=d.income?d.income.footprints:0;
+    a.coins+=(d.income&&d.income.coins!=null)?d.income.coins:0; a.foot+=(d.income&&d.income.footprints!=null)?d.income.footprints:0;
     a.pieces+=sum(d.crops)+sum(d.fish)+sum(d.beach)+sum(d.bugs)+sum(d.flowers);
     a.fish+=sum(d.fish); a.flowers+=sum(d.flowers); a.king+=(d.crops||[]).filter(c=>c.quality==='梦幻果王').reduce((s,c)=>s+c.count,0);
     return a;
@@ -319,7 +319,7 @@ function chipHtml(it){
     [t.coins,'累计碎钱'],[t.foot,'累计足迹'],[t.pieces,'收获总件数'],
     [t.fish,'钓鱼总数'],[t.flowers,'杂交花'],[t.king,'梦幻果王'],[sorted.length,'记录天数']
   ].map(x=>'<div class="tile"><span class="tile-num">'+x[0]+'</span><span class="tile-label">'+x[1]+'</span></div>').join('');
-  const coinsOf = d=>d.income?d.income.coins:0;
+  const coinsOf = d=>(d.income&&d.income.coins!=null)?d.income.coins:0;
   const max = Math.max(...sorted.map(coinsOf),1);
   $('chart').innerHTML = sorted.map(d=>{
     const v = coinsOf(d);
