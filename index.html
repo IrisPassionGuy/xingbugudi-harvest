@@ -146,6 +146,30 @@ a{color:var(--green);text-decoration:none}
 .rc-unlocked{background:#e4f0dc;color:#3f6b3f;border:1px solid #bcd8ac}
 .rc-empty{color:var(--ink-soft);font-size:.9rem;padding:20px 0}
 .rc-foot{font-size:.78rem;color:var(--ink-soft);margin-top:14px}
+.stove{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 4px 14px rgba(88,129,87,.07);display:flex;flex-direction:column;gap:12px}
+.st-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.st-hint{font-size:.78rem;color:var(--ink-soft)}
+.st-slots{display:flex;gap:10px;flex-wrap:wrap}
+.st-slot{min-width:120px;border:2px dashed var(--line);border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:8px;background:#fbfaf3}
+.st-slot.full{border-style:solid;border-color:var(--green-soft);background:#f4f8ef}
+.st-slot .q{cursor:pointer;border-radius:999px;padding:1px 8px;font-size:.72rem;border:1px solid transparent}
+.q-0{background:#e8f9e0;color:#2c6130;border-color:#8ed48c}
+.q-1{background:#e3f0fa;color:#2b6a94;border-color:#bfe4ff}
+.q-2{background:#f0e8fb;color:#7a4fb0;border-color:#d9c8f0}
+.q-3{background:#fff3d6;color:#8a6d1a;border-color:var(--gold)}
+.st-x{cursor:pointer;color:#b0653a;font-weight:700;border:none;background:none;font-size:1rem}
+.st-result{display:flex;gap:10px;flex-wrap:wrap}
+.st-dish{border:1px solid var(--leaf);background:#f4f8ef;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:220px;flex:1}
+.st-dish.locked{border-color:var(--line);background:#f6f4ec;opacity:.75}
+.st-none{color:var(--ink-soft);font-size:.88rem}
+.st-shelf{display:flex;flex-direction:column;gap:6px}
+.rc-adv{font-size:.85rem;color:var(--ink-soft)}
+.rc-adv summary{cursor:pointer;padding:4px 0}
+.rc-unlock-btn{cursor:pointer;border:none;background:#f2efdf;border-radius:999px;padding:1px 10px;font-size:.72rem;color:var(--ink-soft)}
+.rc-unlock-btn.on{background:#e4f0dc;color:#3f6b3f}
+.nav-links .tab.on{background:var(--green);color:#fff;border-radius:999px;padding:4px 12px}
+.subnav{border-top:1px dashed var(--line);padding-top:6px;margin-top:6px}
+.subnav .nav-links a{font-size:.82rem}
 
 /* ===== 相册 ===== */
 .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
@@ -170,20 +194,69 @@ footer .foot-title{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;color:#f
 </head>
 <body>
 
-<!-- ===== 吸顶导航 ===== -->
+<!-- ===== 吸顶导航 + Tab 工具栏 ===== -->
 <header class="topnav">
   <div class="nav-inner">
-    <a class="brand" href="#top"><span>🌱 星布谷地 · 收获日记</span></a>
+    <a class="brand" href="#top" id="brandLink"><span>🌱 星布谷地 · 收获日记</span></a>
+    <nav class="nav-links" id="tabBar">
+      <a href="#recipes" class="tab on" data-view="recipes"><span>🍳 食谱工具</span></a>
+      <a href="#top" class="tab" data-view="diary"><span>🌾 收获日记</span></a>
+    </nav>
+  </div>
+  <div class="nav-inner subnav" id="diarySubNav" hidden>
     <nav class="nav-links">
       <a href="#today"><span>今日收获</span></a>
       <a href="#log"><span>收获日志</span></a>
-      <a href="#recipes"><span>食谱匹配</span></a>
       <a href="#stats"><span>统计</span></a>
       <a href="#gallery"><span>星球相册</span></a>
     </nav>
   </div>
 </header>
 
+<!-- ===== 视图：食谱工具（置顶默认） ===== -->
+<div id="viewRecipes" class="view">
+<main>
+  <section id="recipes" class="section">
+    <div class="sec-head">
+      <h2><span>炉灶模拟</span></h2>
+      <p class="sec-sub"><span>选食材入灶（含品质）看能做哪些菜 · 背包与解锁仅存本浏览器</span></p>
+    </div>
+    <div class="stove">
+      <div class="st-top">
+        <span class="rc-row" id="stPot"></span>
+        <span class="st-hint"><span>点下方食材入灶（最多4格）；点槽上品质徽章循环 绿→蓝→紫→金</span></span>
+      </div>
+      <div class="st-slots" id="stSlots"></div>
+      <div class="st-result" id="stResult"></div>
+      <div class="st-shelf" id="stShelf"></div>
+    </div>
+    <div class="sec-head" style="margin-top:26px">
+      <h2 style="font-size:1.15rem"><span>我的背包 & 菜谱书</span></h2>
+      <p class="sec-sub"><span>勾选拥有的食材、点菜谱卡「标解锁」维护解锁 · 自动本地保存</span></p>
+    </div>
+    <div class="rc-controls">
+      <div class="rc-row">
+        <input class="rc-search" id="rcSearch" type="search" placeholder="搜索菜名 / 食材 / 效果，如：龙虾、翻土">
+        <button class="rc-btn" id="rcSeed"><span>载入 12-08 示例</span></button>
+        <button class="rc-btn ghost" id="rcReset"><span>清空我的数据</span></button>
+      </div>
+      <div class="rc-row"><span class="rc-label"><span>菜谱书</span></span><span class="rc-row" id="rcUnl"></span><span class="rc-row" id="rcOnly"></span></div>
+      <details class="rc-adv"><summary><span>高级筛选（厨具 / 难度 / 来源）</span></summary>
+        <div class="rc-row"><span class="rc-label"><span>厨具</span></span><span class="rc-row" id="rcPot"></span></div>
+        <div class="rc-row"><span class="rc-label"><span>难度</span></span><span class="rc-row" id="rcDiff"></span></div>
+        <div class="rc-row"><span class="rc-label"><span>来源</span></span><span class="rc-row" id="rcSrc"></span></div>
+      </details>
+      <div id="rcBag"></div>
+    </div>
+    <p class="sec-sub" id="rcCount" style="margin-bottom:14px"></p>
+    <div class="rc-grid" id="rcGrid"></div>
+    <p class="rc-foot"><span>口径：分类归属（番茄→蔬菜等）为推断；自由什锦档位＝最低食材品质（绿→家常、蓝→珍稀、紫/金→梦幻，推断），以游戏内为准；部分高阶菜按二手攻略需对应品质主料，本工具不做品质门槛。奇迹盛宴＝对应厨具类型概率产出（体力180）；神秘的菜＝失败产物。背包/解锁/炉灶存于本浏览器 localStorage，其他人打开本页各自勾选互不影响；「载入 12-08 示例」可一键恢复站主快照。</span></p>
+  </section>
+</main>
+</div>
+
+<!-- ===== 视图：收获日记 ===== -->
+<div id="viewDiary" class="view" hidden>
 <!-- ===== Hero ===== -->
 <section class="hero" id="top">
   <p class="hero-kicker"><span>米哈游《星布谷地》个人记录站</span></p>
@@ -210,31 +283,6 @@ footer .foot-title{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;color:#f
       <p class="sec-sub"><span>按日期倒序 · 每天一条</span></p>
     </div>
     <div class="log-list" id="logList"></div>
-  </section>
-
-  <!-- ===== 食谱匹配 ===== -->
-  <section id="recipes" class="section">
-    <div class="sec-head">
-      <h2><span>食谱匹配</span></h2>
-      <p class="sec-sub"><span>BWIKI 12-04 版全菜谱 · 勾选食材看哪些能做</span></p>
-    </div>
-    <div class="rc-controls">
-      <div class="rc-row">
-        <span class="rc-label"><span>搜索</span></span>
-        <input class="rc-search" id="rcSearch" type="search" placeholder="菜名 / 食材 / 效果，如：龙虾、翻土">
-        <button class="rc-btn" id="rcImport"><span>导入 12-08 背包</span></button>
-        <button class="rc-btn ghost" id="rcClear"><span>清空食材</span></button>
-      </div>
-      <div class="rc-row"><span class="rc-label"><span>厨具</span></span><span class="rc-row" id="rcPot"></span></div>
-      <div class="rc-row"><span class="rc-label"><span>难度</span></span><span class="rc-row" id="rcDiff"></span></div>
-      <div class="rc-row"><span class="rc-label"><span>来源</span></span><span class="rc-row" id="rcSrc"></span></div>
-      <div class="rc-row"><span class="rc-label"><span>只看</span></span><span class="rc-row" id="rcOnly"></span></div>
-      <div class="rc-row"><span class="rc-label"><span>解锁</span></span><span class="rc-row" id="rcUnl"></span></div>
-      <div id="rcIngs"></div>
-    </div>
-    <p class="sec-sub" id="rcCount" style="margin-bottom:14px"></p>
-    <div class="rc-grid" id="rcGrid"></div>
-    <p class="rc-foot"><span>口径：分类归属（番茄→蔬菜、菠萝→水果等）与自由菜谱档位为推断，以游戏内为准；「素食/荤菜」为通用槽。奇迹盛宴＝对应厨具类型概率产出（体力180）；神秘的菜＝失败产物，均不参与匹配。秘方需先触发友邻/节日事件解锁。解锁状态＝12-08 游戏内菜谱书截图（煮锅15/烤箱9/榨汁机6，共30）。</span></p>
   </section>
 
   <!-- ===== 统计 ===== -->
@@ -265,6 +313,7 @@ footer .foot-title{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;color:#f
     </div>
   </section>
 </main>
+</div><!-- /viewDiary -->
 
 <!-- ===== 页脚 ===== -->
 <footer>
@@ -574,8 +623,37 @@ const RC_GROUPS = [
 const RC_BAG = ['番茄','菠萝','火龙果','樱桃','无花果','芒果','苹果','小麦','鲜花','鱼','海鱼','河鱼','虾','蟹','贝','龙虾','海胆','海鲜'];
 /* 12-08 游戏内菜谱书已解锁（截图口径：煮锅15/烤箱9/榨汁机6） */
 const RC_UNLOCKED = new Set(['乡野粥','谷物粥','暖暖阳汤面','蒸海鲜','四时蔬果汤','海鲜粥','拾贝粥','鲜果叻沙海鲜','沁凉水果面','海鲜大铺面','时鱼汤','炒鲜蔬','家常什锦砂锅','珍稀什锦砂锅','梦幻什锦砂锅','鱼香焗饭','菠香烤鱼串','炽汁多果烤串','果酥烤鱼','蔬风烤鱼','海烩焗饭','家常什锦烧烤','珍稀什锦烧烤','梦幻什锦烧烤','绚烂果汁','青蔬果汁','恬恬米果酿','家常什锦饮','珍稀什锦饮','梦幻什锦饮']);
+const RC_Q = ['绿·普通','蓝·丰硕','紫·奇异','金·梦幻'];
+const RC_SHELF = [
+  ['谷物',['小麦','水稻','玉米']],
+  ['蔬菜',['番茄','胡萝卜','土豆','黄瓜','卷心菜','茄子','辣椒']],
+  ['水果',['苹果','李子','甜瓜','草莓','蓝莓','芒果','牛油果','仙人掌果','火龙果','百香果','菠萝','樱桃','无花果']],
+  ['花菌笋蒜',['鲜花','蘑菇','竹笋','大蒜']],
+  ['奶蛋肉',['奶','蛋','肉']],
+  ['水产',['海鱼','河鱼','虾','蟹','贝','龙虾','海胆']]
+];
+const RC_KEY = 'xbgd_rc_v1';
+function rcLoadStore(){ try{ const s=JSON.parse(localStorage.getItem(RC_KEY)); if(s && Array.isArray(s.bag) && Array.isArray(s.unlocked)) return s; }catch(e){} return null; }
+let rcStore = rcLoadStore() || { bag:RC_BAG.slice(), unlocked:Array.from(RC_UNLOCKED), stove:{pot:'煮锅',slots:[]} };
+if(!rcStore.stove || !Array.isArray(rcStore.stove.slots)) rcStore.stove={pot:'煮锅',slots:[]};
+const bagSet = new Set(rcStore.bag), unlSet = new Set(rcStore.unlocked);
+function rcSave(){ rcStore.bag=Array.from(bagSet); rcStore.unlocked=Array.from(unlSet); try{ localStorage.setItem(RC_KEY, JSON.stringify(rcStore)); }catch(e){} }
 const rcState = { pot:'全部', diff:'全部', src:'全部', unl:'全部', only:false, q:'' };
-const rcSel = new Set();
+/* 菜谱槽 × 灶内食材 的完美匹配（分类槽按归属展开） */
+function rcMatch(rslots, ings){
+  const used = ings.map(()=>false);
+  const rec = i=>{
+    if(i===rslots.length) return true;
+    for(const part of rslots[i].split('/')){
+      for(let j=0;j<ings.length;j++){
+        if(used[j]) continue;
+        if(ings[j]===part || (RC_MEM[part] && RC_MEM[part].includes(ings[j]))){ used[j]=true; if(rec(i+1)) return true; used[j]=false; }
+      }
+    }
+    return false;
+  };
+  return rec(0);
+}
 const rcSrcOf = r => r[6]==='' ? '常驻' : (r[6]==='自由' ? '自由组合' : '友邻秘方');
 function rcSlotOk(slot, sel){
   if(slot==='素食/荤菜'){ for(const t of sel){ if(RC_VEG.has(t)||RC_MEAT.has(t)) return true; } return false; }
@@ -589,49 +667,84 @@ function rcChips(host, opts, cur, onPick, ingMode){
   host.innerHTML = opts.map(o=>'<button class="rc-chip'+(ingMode?' ing':'')+(o===cur?' on':'')+'" data-v="'+esc(o)+'"><span>'+esc(o)+'</span></button>').join('');
   host.onclick = e=>{ const b=e.target.closest('.rc-chip'); if(b) onPick(b.dataset.v); };
 }
+function stRender(){
+  rcChips($('stPot'), ['煮锅','烤箱','榨汁机'], rcStore.stove.pot, v=>{ rcStore.stove.pot=v; rcSave(); stRender(); });
+  const slots = rcStore.stove.slots;
+  $('stSlots').innerHTML = [0,1,2,3].map(i=>{ const s=slots[i];
+    return s ? '<div class="st-slot full"><span><span>'+esc(s.ing)+'</span></span><button class="q q-'+s.q+'" data-i="'+i+'" title="点击循环品质"><span>'+esc(RC_Q[s.q])+'</span></button><button class="st-x" data-x="'+i+'" title="移除"><span>×</span></button></div>'
+             : '<div class="st-slot"><span class="st-none"><span>空槽 '+(i+1)+'</span></span></div>'; }).join('');
+  $('stSlots').onclick = e=>{
+    const q=e.target.closest('.q'); if(q){ const i=+q.dataset.i; slots[i].q=(slots[i].q+1)%RC_Q.length; rcSave(); stRender(); return; }
+    const x=e.target.closest('.st-x'); if(x){ slots.splice(+x.dataset.x,1); rcSave(); stRender(); }
+  };
+  $('stShelf').innerHTML = RC_SHELF.map(g=>'<div class="rc-ing-group"><span class="rc-ing-name"><span>'+esc(g[0])+'</span></span><span class="rc-row">'+g[1].map(t=>'<button class="rc-chip ing" data-add="'+esc(t)+'"><span>'+esc(t)+'</span></button>').join('')+'</span></div>').join('');
+  $('stShelf').onclick = e=>{ const b=e.target.closest('[data-add]'); if(!b || slots.length>=4) return; slots.push({ing:b.dataset.add,q:0}); rcSave(); stRender(); };
+  const res=[];
+  if(slots.length){
+    RECIPES.forEach(r=>{ if(r[4]===rcStore.stove.pot && r[6]!=='自由' && r[1].length===slots.length && rcMatch(r[1], slots.map(s=>s.ing))) res.push({r, free:false, tier:0}); });
+    if(slots.length===2 && slots.every(s=>RC_VEG.has(s.ing)||RC_MEAT.has(s.ing))){
+      const tier=Math.min(slots[0].q, slots[1].q);
+      const suffix={'煮锅':'砂锅','烤箱':'烧烤','榨汁机':'饮'}[rcStore.stove.pot];
+      const fr=RECIPES.find(r=>r[6]==='自由' && r[4]===rcStore.stove.pot && r[0]===(['家常','珍稀','梦幻','梦幻'][tier]+'什锦'+suffix));
+      if(fr) res.push({r:fr, free:true, tier});
+    }
+  }
+  $('stResult').innerHTML = !slots.length ? '<p class="st-none"><span>灶是空的：点下方食材入灶；点槽上品质徽章循环 绿→蓝→紫→金。</span></p>'
+    : (res.length ? res.map(x=>{ const un=unlSet.has(x.r[0]);
+        return '<div class="st-dish'+(un?'':' locked')+'"><div class="rc-head"><span class="rc-name"><span>'+esc(x.r[0])+'</span></span>'+(un?'<span class="rc-tag rc-unlocked"><span>已解锁</span></span>':'<span class="rc-tag rc-lock"><span>未解锁</span></span>')+(x.free?'<span class="rc-tag rc-src"><span>自由·'+esc(RC_Q[x.tier])+'</span></span>':'')+'</div><div class="rc-meta"><span>体力 '+(x.r[2]!=null?x.r[2]:'—')+'</span>'+(x.r[3]?'<span>'+esc(x.r[3])+'</span>':'')+'</div></div>'; }).join('')
+      : '<p class="st-none"><span>该组合无固定菜谱（游戏内会出「神秘的菜」），试试调整食材或厨具。</span></p>');
+}
 function rcRenderControls(){
+  rcChips($('rcUnl'), ['全部','已解锁','未解锁'], rcState.unl, v=>{ rcState.unl=v; rcRender(); });
+  rcChips($('rcOnly'), ['全部','只看食材齐'], rcState.only?'只看食材齐':'全部', v=>{ rcState.only=(v==='只看食材齐'); rcRender(); });
   rcChips($('rcPot'), ['全部','煮锅','烤箱','榨汁机'], rcState.pot, v=>{ rcState.pot=v; rcRender(); });
   rcChips($('rcDiff'), ['全部','简单','招牌','宴客','自由'], rcState.diff, v=>{ rcState.diff=v; rcRender(); });
   rcChips($('rcSrc'), ['全部','常驻','友邻秘方','自由组合'], rcState.src, v=>{ rcState.src=v; rcRender(); });
-  rcChips($('rcOnly'), ['全部','只看食材齐'], rcState.only?'只看食材齐':'全部', v=>{ rcState.only=(v==='只看食材齐'); rcRender(); });
-  rcChips($('rcUnl'), ['全部','已解锁','未解锁'], rcState.unl, v=>{ rcState.unl=v; rcRender(); });
-  $('rcIngs').innerHTML = RC_GROUPS.map(g=>'<div class="rc-ing-group"><span class="rc-ing-name"><span>'+esc(g[0])+'</span></span><span class="rc-row" data-g="'+esc(g[0])+'">'+g[1].map(t=>'<button class="rc-chip ing'+(rcSel.has(t)?' on':'')+'" data-v="'+esc(t)+'"><span>'+esc(t)+'</span></button>').join('')+'</span></div>').join('');
-  $('rcIngs').onclick = e=>{ const b=e.target.closest('.rc-chip'); if(!b) return; const t=b.dataset.v; rcSel.has(t)?rcSel.delete(t):rcSel.add(t); rcRender(); };
+  $('rcBag').innerHTML = RC_GROUPS.map(g=>'<div class="rc-ing-group"><span class="rc-ing-name"><span>'+esc(g[0])+'</span></span><span class="rc-row">'+g[1].map(t=>'<button class="rc-chip ing'+(bagSet.has(t)?' on':'')+'" data-v="'+esc(t)+'"><span>'+esc(t)+'</span></button>').join('')+'</span></div>').join('');
+  $('rcBag').onclick = e=>{ const b=e.target.closest('.rc-chip'); if(!b) return; const t=b.dataset.v; bagSet.has(t)?bagSet.delete(t):bagSet.add(t); rcSave(); rcRender(); };
 }
 function rcRender(){
   rcRenderControls();
   const q = rcState.q.trim();
-  const list = RECIPES.map(r=>({ r, miss: r[1].filter(s=>!rcSlotOk(s, rcSel)).length }))
+  const list = RECIPES.map(r=>({ r, miss: r[1].filter(s=>!rcSlotOk(s, bagSet)).length }))
     .filter(x => (rcState.pot==='全部'||x.r[4]===rcState.pot)
       && (rcState.diff==='全部'||x.r[5]===rcState.diff)
       && (rcState.src==='全部'||rcSrcOf(x.r)===rcState.src)
-      && (rcState.unl==='全部'||(rcState.unl==='已解锁')===RC_UNLOCKED.has(x.r[0]))
-      && (!rcState.only || (rcSel.size>0 && x.miss===0))
+      && (rcState.unl==='全部'||(rcState.unl==='已解锁')===unlSet.has(x.r[0]))
+      && (!rcState.only || (bagSet.size>0 && x.miss===0))
       && (!q || x.r[0].includes(q) || x.r[1].some(s=>s.includes(q)) || (x.r[3]||'').includes(q)));
-  list.sort((a,b)=> (rcSel.size ? a.miss-b.miss : 0) || (b.r[2]||0)-(a.r[2]||0));
-  const canN = rcSel.size ? list.filter(x=>x.miss===0).length : 0;
-  const unlN = list.filter(x=>RC_UNLOCKED.has(x.r[0])).length;
-  $('rcCount').innerHTML = '<span>共 '+list.length+' 道 · 已解锁 '+unlN+' 道'+(rcSel.size?' · 食材齐 '+canN+' 道（已选 '+rcSel.size+' 种食材）':'')+'</span>';
+  list.sort((a,b)=> (bagSet.size ? a.miss-b.miss : 0) || (b.r[2]||0)-(a.r[2]||0));
+  const canN = bagSet.size ? list.filter(x=>x.miss===0).length : 0;
+  const unlN = list.filter(x=>unlSet.has(x.r[0])).length;
+  $('rcCount').innerHTML = '<span>共 '+list.length+' 道 · 已解锁 '+unlN+' 道'+(bagSet.size?' · 食材齐 '+canN+' 道（背包 '+bagSet.size+' 种）':'')+'</span>';
   $('rcGrid').innerHTML = list.length ? list.map(x=>{
-    const r=x.r, can = rcSel.size>0 && x.miss===0;
-    const badge = rcSel.size ? (can?'<span class="rc-can-badge"><span>食材齐</span></span>':'<span class="rc-miss-badge"><span>差 '+x.miss+' 料</span></span>') : '';
-    const ings = r[1].map(s=>{
-      const cls = rcSel.size ? (rcSlotOk(s,rcSel)?' ok':' miss') : '';
-      return '<span class="rc-ing'+cls+'"><span>'+esc(s)+'</span></span>';
-    }).join('');
+    const r=x.r, can = bagSet.size>0 && x.miss===0, un = unlSet.has(r[0]);
+    const badge = bagSet.size ? (can?'<span class="rc-can-badge"><span>食材齐</span></span>':'<span class="rc-miss-badge"><span>差 '+x.miss+' 料</span></span>') : '';
+    const ings = r[1].map(s=>'<span class="rc-ing'+(bagSet.size?(rcSlotOk(s,bagSet)?' ok':' miss'):'')+'"><span>'+esc(s)+'</span></span>').join('');
     const src = r[6] && r[6]!=='自由' ? '<span class="rc-tag rc-src"><span>'+esc(r[6])+'</span></span>' : '';
     const diff = r[5] ? '<span class="rc-tag rc-d-'+esc(r[5])+'"><span>'+esc(r[5])+'</span></span>' : '';
-    const unl = RC_UNLOCKED.has(r[0]);
-    const lock = unl?'<span class="rc-tag rc-unlocked"><span>已解锁</span></span>':'<span class="rc-tag rc-lock"><span>未解锁</span></span>';
-    return '<div class="rc-card'+(can?' can':'')+(unl?'':' locked')+'"><div class="rc-head"><span class="rc-name"><span>'+esc(r[0])+'</span></span>'+diff+src+lock+badge+'</div>'
-      + '<div class="rc-meta"><span>'+esc(r[4])+'</span><span>体力 '+(r[2]!=null?r[2]:'—')+'</span>'+(r[3]?'<span>'+esc(r[3])+'</span>':'')+'</div>'
+    return '<div class="rc-card'+(can?' can':'')+(un?'':' locked')+'"><div class="rc-head"><span class="rc-name"><span>'+esc(r[0])+'</span></span>'+diff+src+badge+'</div>'
+      + '<div class="rc-meta"><span>'+esc(r[4])+'</span><span>体力 '+(r[2]!=null?r[2]:'—')+'</span>'+(r[3]?'<span>'+esc(r[3])+'</span>':'')+'<button class="rc-unlock-btn'+(un?' on':'')+'" data-un="'+esc(r[0])+'"><span>'+(un?'已解锁 ✓':'标解锁')+'</span></button></div>'
       + '<div class="rc-ings">'+ings+'</div></div>';
   }).join('') : '<p class="rc-empty"><span>没有匹配的菜谱，换个筛选或补点食材试试。</span></p>';
 }
+function rcAll(){ rcRender(); stRender(); }
+$('rcGrid').onclick = e=>{ const b=e.target.closest('[data-un]'); if(!b) return; const n=b.dataset.un; unlSet.has(n)?unlSet.delete(n):unlSet.add(n); rcSave(); rcAll(); };
 $('rcSearch').addEventListener('input', e=>{ rcState.q=e.target.value; rcRender(); });
-$('rcImport').onclick = ()=>{ rcSel.clear(); RC_BAG.forEach(t=>rcSel.add(t)); rcRender(); };
-$('rcClear').onclick = ()=>{ rcSel.clear(); rcRender(); };
-rcRender();
+$('rcSeed').onclick = ()=>{ bagSet.clear(); RC_BAG.forEach(t=>bagSet.add(t)); unlSet.clear(); RC_UNLOCKED.forEach(t=>unlSet.add(t)); rcSave(); rcAll(); };
+$('rcReset').onclick = ()=>{ bagSet.clear(); unlSet.clear(); rcStore.stove={pot:'煮锅',slots:[]}; rcSave(); rcAll(); };
+/* ----- 顶部 Tab 视图切换 ----- */
+function setView(v){
+  $('viewRecipes').hidden = (v!=='recipes');
+  $('viewDiary').hidden = (v!=='diary');
+  $('diarySubNav').hidden = (v!=='diary');
+  document.querySelectorAll('#tabBar .tab').forEach(a=>a.classList.toggle('on', a.dataset.view===v));
+  try{ localStorage.setItem('xbgd_view', v); }catch(e){}
+}
+$('tabBar').onclick = e=>{ const a=e.target.closest('.tab'); if(!a) return; e.preventDefault(); setView(a.dataset.view); window.scrollTo({top:0}); };
+$('brandLink').onclick = e=>{ e.preventDefault(); setView('diary'); window.scrollTo({top:0}); };
+rcAll();
+setView((()=>{ try{ return localStorage.getItem('xbgd_view')||'recipes'; }catch(e){ return 'recipes'; } })());
 </script>
 </body>
 </html>
