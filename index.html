@@ -170,6 +170,18 @@ a{color:var(--green);text-decoration:none}
 .rc-bulk{display:flex;flex-direction:column;gap:8px;background:#fbfaf3;border:1px dashed var(--line);border-radius:14px;padding:10px 12px}
 .rc-bulk textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.85rem;background:var(--card);color:var(--ink);outline:none;resize:vertical;font-family:inherit}
 .rc-bulk textarea:focus{border-color:var(--green-soft)}
+.fp-wrap{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.fp-list{flex:1 1 260px;max-height:420px;overflow:auto;display:flex;flex-wrap:wrap;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.fp-path{flex:2 1 340px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.fp-tree{list-style:none;margin:0;padding-left:0;display:flex;flex-direction:column;gap:6px}
+.fp-tree ul{list-style:none;margin:4px 0 0;padding-left:18px;border-left:2px dashed var(--line);display:flex;flex-direction:column;gap:6px}
+.fp-node{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fp-q{border-radius:999px;padding:1px 8px;font-size:.72rem}
+.fp-q-白色{background:#f4f1e6;color:#8a8468}
+.fp-q-蓝色{background:#e3f0fa;color:#2b6a94}
+.fp-q-紫色{background:#f0e8fb;color:#7a4fb0}
+.fp-q-金色{background:#fff3d6;color:#8a6d1a}
+.fp-m{font-size:.75rem;color:var(--ink-soft)}
 .nav-links .tab.on{background:var(--green);color:#fff;border-radius:999px;padding:4px 12px}
 .subnav{border-top:1px dashed var(--line);padding-top:6px;margin-top:6px}
 .subnav .nav-links a{font-size:.82rem}
@@ -223,11 +235,9 @@ footer .foot-title{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;color:#f
   <h4><span>🍳 食谱工具</span></h4>
   <button data-view="recipes" data-target="sim" class="on"><span>烹饪模拟</span></button>
   <button data-view="recipes" data-target="book"><span>菜谱图鉴</span></button>
-  <h4><span>🌾 收获日记</span></h4>
-  <button data-view="diary" data-target="today"><span>今日收获</span></button>
-  <button data-view="diary" data-target="log"><span>收获日志</span></button>
-  <button data-view="diary" data-target="stats"><span>统计</span></button>
-  <button data-view="diary" data-target="gallery"><span>星球相册</span></button>
+  <h4><span>🌸 花朵工具</span></h4>
+  <button data-view="flowers" data-target="fpath"><span>杂交路径</span></button>
+  <button data-view="flowers" data-target="fbook"><span>花朵图鉴</span></button>
 </aside>
 <div class="content">
 
@@ -288,64 +298,44 @@ footer .foot-title{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;color:#f
 </div>
 
 <!-- ===== 视图：收获日记 ===== -->
-<div id="viewDiary" class="view" hidden>
-<!-- ===== Hero ===== -->
-<section class="hero" id="top">
-  <p class="hero-kicker"><span>米哈游《星布谷地》个人记录站</span></p>
-  <h1>我的星布谷地收获日记</h1>
-  <p class="hero-sub"><span>当天浇水，次日收获 —— 把每一天的碎钱与星光都记下来。</span></p>
-  <div class="hero-badges" id="heroBadges"></div>
-  <p class="demo-note"><span>真实记录 · 未提供的字段显示为“未记录”，补齐后自动更新</span></p>
-</section>
-
+<!-- ===== 视图：花朵工具 ===== -->
+<div id="viewFlowers" class="view" hidden>
 <main>
-  <!-- ===== 今日收获 ===== -->
-  <section id="today" class="section">
+  <section id="flowers" class="section">
+    <div id="fpath">
     <div class="sec-head">
-      <h2><span>今日收获</span></h2>
-      <p class="sec-sub" id="todayDate"></p>
+      <h2><span>杂交路径</span></h2>
+      <p class="sec-sub"><span>BWIKI 12-12 版 · 93 花 · 点花名看递归到初始花色的路径</span></p>
     </div>
-    <div class="today-grid" id="todayGrid"></div>
-  </section>
-
-  <!-- ===== 收获日志 ===== -->
-  <section id="log" class="section">
+    <div class="rc-controls">
+      <div class="rc-row"><input class="rc-search" id="fSearch" type="search" placeholder="搜索花名 / 花种，如：黑绒、月季"><span class="rc-row" id="fQ"></span></div>
+      <div class="rc-row"><span class="rc-label"><span>花种</span></span><span class="rc-row" id="fSp"></span></div>
+    </div>
+    <div class="fp-wrap">
+      <div class="fp-list" id="fList"></div>
+      <div class="fp-path" id="fPath"></div>
+    </div>
+    <p class="rc-foot"><span>规则：同品质才能杂交/自交，子代升一档（白→蓝→紫→金）；八格相邻＋浇水必需（好友浇水概率更高）；每日新增蓝花上限10；采集退化 蓝7/紫6/金5 次跌回普通色；阵型：棋盘格 / 四角+中心 / 全同色3×3。初始花种可去他人星球格连商店批量买种子；冰凌花等星屿特产与星海花种以表内原产星系为准。</span></p>
+    </div>
+    <div id="fbook" hidden>
     <div class="sec-head">
-      <h2><span>收获日志</span></h2>
-      <p class="sec-sub"><span>按日期倒序 · 每天一条</span></p>
+      <h2><span>花朵图鉴</span></h2>
+      <p class="sec-sub"><span>单个点卡片「标解锁」或粘贴名单批量解锁/锁定 · 与菜谱图鉴同一本地缓存</span></p>
     </div>
-    <div class="log-list" id="logList"></div>
-  </section>
-
-  <!-- ===== 统计 ===== -->
-  <section id="stats" class="section">
-    <div class="sec-head">
-      <h2><span>星球统计</span></h2>
-      <p class="sec-sub"><span>由收获日志自动汇总</span></p>
+    <div class="rc-controls">
+      <div class="rc-row"><input class="rc-search" id="fbSearch" type="search" placeholder="搜索花名 / 花种"><span class="rc-row" id="fbQ"></span><span class="rc-row" id="fbUnl"></span></div>
+      <div class="rc-bulk">
+        <textarea id="fbList" placeholder="粘贴花名名单：每行一个或逗号/空格分隔，如：黑绒月季,炽霞帝王花"></textarea>
+        <div class="rc-row"><button class="rc-btn" id="fbBulkUn"><span>按名单解锁</span></button><button class="rc-btn ghost" id="fbBulkLock"><span>按名单锁定</span></button><span class="st-hint" id="fbBulkMsg"></span></div>
+      </div>
     </div>
-    <div class="stat-tiles" id="statTiles"></div>
-    <div class="chart-card">
-      <h3><span>每日碎钱收入</span></h3>
-      <div class="chart" id="chart"></div>
-    </div>
-  </section>
-
-  <!-- ===== 星球相册 ===== -->
-  <section id="gallery" class="section">
-    <div class="sec-head">
-      <h2><span>星球相册</span></h2>
-      <p class="sec-sub"><span>官方素材 · 版权归米哈游</span></p>
-    </div>
-    <div class="gallery">
-      <figure><img src="assets/farm.jpg" alt="星布谷地种田截图"><figcaption><span>🌾 九宫格种田：同种刷丰硕，混种刷奇异</span></figcaption></figure>
-      <figure><img src="assets/fishing.jpg" alt="星布谷地钓鱼截图"><figcaption><span>🎣 河边钓鱼，晚上熬一锅时鱼汤</span></figcaption></figure>
-      <figure><img src="assets/beach.jpg" alt="星布谷地赶海宣传图"><figcaption><span>🐚 赶海拾潮：生活给你的礼物</span></figcaption></figure>
-      <figure><img src="assets/village.jpg" alt="星布谷地家园村落截图"><figcaption><span>🏡 和友邻们一起布置家园</span></figcaption></figure>
-      <figure><img src="assets/poster.jpg" alt="星布谷地公测海报"><figcaption><span>⭐ 2026-12-04 正式开谷纪念</span></figcaption></figure>
+    <p class="sec-sub" id="fbCount" style="margin-bottom:14px"></p>
+    <div class="rc-grid" id="fbGrid"></div>
+    <p class="rc-foot"><span>解锁＝游戏内已获得/点亮；存本浏览器 localStorage。奶桃小丽花/浅紫矮牵牛/朝颜矮牵牛/浅蓝矮牵牛组合待考；星漫风铃草有双组合（自交 或 绯粉+淡蓝）。</span></p>
     </div>
   </section>
 </main>
-</div><!-- /viewDiary -->
+</div>
 </div><!-- /content -->
 </div><!-- /layout -->
 
@@ -359,122 +349,8 @@ footer .foot-title{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;color:#f
 </footer>
 
 <script>
-/* ============================================================
-   ★ 每日数据区 ★  每天只需做一件事：
-   在 HARVEST_DATA 数组末尾追加一条当天记录（格式照抄下面任意一天），
-   保存后 git push（或网页端编辑本文件），约 1 分钟线上自动更新。
-   quality 可选：作物 普通 / 丰硕 / 奇异 / 梦幻果王；花卉 蓝 / 紫 / 金 / 待确认
-   未提供的字段（weather / orders / income 等）写 null，页面显示“未记录”，不臆造数值
-   同步约定：2026-12-08 起每次报成果后自动更新本文件并 push（用户已授权）
-   ============================================================ */
-const CONFIG = {
-  nickname: null,                  // 游戏昵称，待补
-  planet: null,                    // 星球名，待补
-  lukaLevel: 14,                   // 露卡树等级（12-08 截图）
-  launchDate: '2026-12-04'         // 公测日期，不用改
-};
-
-const HARVEST_DATA = [
-  {
-    date: '2026-12-08', weather: '雪',
-    flowers: [{name:'淡粉雏菊',count:1,quality:'待确认'},{name:'炽橙向日葵',count:1,quality:'蓝'},{name:'奶桃帝王花',count:2,quality:'蓝'},{name:'紫霞月季',count:1,quality:'蓝'}],
-    cooking: [{name:'炽汁多果烤串',count:18}],
-    orders: 3,
-    income: {coins:465, footprints:null, scope:'星订单'},
-    note: '杂交丰收日：4 种 5 朵。紫霞月季为蓝档，凑 2 朵自交出黑绒（紫）；淡粉雏菊不在杂交表内待确认。星订单 3 单全 3 星，订单收入 465 碎钱含速递费 15，配送能力 Lv.3。露卡树 Lv14、露卡果实 19；今日完成完美家园（完美小别墅）与恐龙睡衣足迹；雪天。背包已备成熟奇异水稻+丰硕水稻，果王四格材料齐。新增烤串×18（按图标与食材推断为炽汁多果烤串），另有果汁×1、白盘菜×1 待认名。'
-  }
-];
-/* ========================== 数据区结束 ========================== */
-
-const CATS = [
-  {key:'crops',   icon:'🌾', name:'作物'},
-  {key:'flowers', icon:'🌸', name:'杂交花'},
-  {key:'fish',    icon:'🎣', name:'钓鱼'},
-  {key:'beach',   icon:'🐚', name:'赶海'},
-  {key:'bugs',    icon:'🦋', name:'捕虫'},
-  {key:'cooking', icon:'🍳', name:'料理'}
-];
-const WEATHER_ICON = {'晴':'☀️','多云':'⛅','雨':'🌧️','雪':'❄️','星雨':'🌠'};
 const $ = id => document.getElementById(id);
-const sum = arr => (arr||[]).reduce((s,it)=>s+it.count,0);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const sorted = [...HARVEST_DATA].sort((a,b)=>a.date<b.date?-1:1);
-const latest = sorted[sorted.length-1];
-
-function fmtDate(d){
-  const dt = new Date(d+'T00:00:00');
-  const wk = ['周日','周一','周二','周三','周四','周五','周六'][dt.getDay()];
-  return (dt.getMonth()+1)+'月'+dt.getDate()+'日 · '+wk;
-}
-function chipHtml(it){
-  const q = it.quality && it.quality!=='普通' ? ' <i class="q-'+esc(it.quality)+'" style="font-style:normal;border-radius:999px;padding:1px 8px;font-size:.75rem">'+esc(it.quality)+'</i>' : '';
-  return '<span class="chip">'+esc(it.name)+' ×'+it.count+q+'</span>';
-}
-
-/* ----- Hero 徽章 ----- */
-(function(){
-  const days = Math.floor((Date.now()-new Date(CONFIG.launchDate+'T00:00:00').getTime())/86400000)+1;
-  $('heroBadges').innerHTML = [
-    CONFIG.nickname ? '🧑‍🌾 '+esc(CONFIG.nickname) : null,
-    CONFIG.planet ? '🪐 '+esc(CONFIG.planet) : null,
-    CONFIG.lukaLevel ? '🌳 露卡树 Lv.'+CONFIG.lukaLevel : null,
-    '📅 开服第 '+days+' 天'
-  ].filter(Boolean).map(t=>'<span class="badge">'+t+'</span>').join('');
-})();
-
-/* ----- 今日收获 ----- */
-(function(){
-  $('todayDate').textContent = fmtDate(latest.date)+' · '+(latest.weather||'天气未记录');
-  let html = '';
-  CATS.forEach(c=>{
-    const items = latest[c.key]||[];
-    if(!items.length) return;
-    html += '<div class="t-card"><div class="t-head"><span class="t-icon">'+c.icon+'</span><span class="t-title">'+c.name+'</span><span class="t-count">'+sum(items)+' 件</span></div><div class="chips">'+items.map(chipHtml).join('')+'</div></div>';
-  });
-  if(latest.orders){
-    html += '<div class="t-card"><div class="t-head"><span class="t-icon">📦</span><span class="t-title">星订单</span><span class="t-count">'+latest.orders+' 单</span></div><div class="chips"><span class="chip">送外卖赚小费，准时送达有加成</span></div></div>';
-  }
-  const inc = latest.income;
-  html += '<div class="t-card income"><div class="t-head"><span class="t-icon">✨</span><span class="t-title">今日收入</span></div><div class="income-row">'
-    + (inc
-      ? '<span class="income-item"><span class="income-num">+'+(inc.coins!=null?inc.coins:'--')+'</span><span class="income-label">碎钱'+(inc.scope?'·'+esc(inc.scope):'')+'</span></span>'
-        + '<span class="income-item"><span class="income-num">'+(inc.footprints!=null?'+'+inc.footprints:'--')+'</span><span class="income-label">足迹'+(inc.footprints!=null?'':'未记录')+'</span></span>'
-      : '<span class="income-item"><span class="income-num">--</span><span class="income-label">未记录</span></span>')
-    + '</div></div>';
-  $('todayGrid').innerHTML = html;
-})();
-
-/* ----- 收获日志（倒序） ----- */
-(function(){
-  $('logList').innerHTML = [...sorted].reverse().map(d=>{
-    const cats = CATS.filter(c=>(d[c.key]||[]).length).map(c=>
-      '<div class="cat-row"><span class="cat-icon">'+c.icon+'</span><span class="cat-name">'+c.name+'</span><span class="chips">'+d[c.key].map(chipHtml).join('')+'</span></div>'
-    ).join('');
-    const orders = d.orders ? '<div class="cat-row"><span class="cat-icon">📦</span><span class="cat-name">星订单</span><span class="chips"><span class="chip">完成 ×'+d.orders+'</span></span></div>' : '';
-    return '<article class="log-card"><div class="log-head"><span class="log-date">'+fmtDate(d.date)+'</span><span class="log-weather">'+(WEATHER_ICON[d.weather]||'🌤️')+' '+esc(d.weather||'未记录')+'</span><span class="log-income">'+(d.income?'💰 碎钱 +'+(d.income.coins!=null?d.income.coins:'--')+(d.income.scope?'('+d.income.scope+')':'')+' · 👣 足迹 '+(d.income.footprints!=null?'+'+d.income.footprints:'未记录'):'💰 收入未记录')+'</span></div><div class="log-cats">'+cats+orders+'</div><p class="log-note">'+esc(d.note)+'</p></article>';
-  }).join('');
-})();
-
-/* ----- 统计 ----- */
-(function(){
-  const t = sorted.reduce((a,d)=>{
-    a.coins+=(d.income&&d.income.coins!=null)?d.income.coins:0; a.foot+=(d.income&&d.income.footprints!=null)?d.income.footprints:0;
-    a.pieces+=sum(d.crops)+sum(d.fish)+sum(d.beach)+sum(d.bugs)+sum(d.flowers);
-    a.fish+=sum(d.fish); a.flowers+=sum(d.flowers); a.king+=(d.crops||[]).filter(c=>c.quality==='梦幻果王').reduce((s,c)=>s+c.count,0);
-    return a;
-  },{coins:0,foot:0,pieces:0,fish:0,flowers:0,king:0});
-  $('statTiles').innerHTML = [
-    [t.coins,'累计碎钱'],[t.foot,'累计足迹'],[t.pieces,'收获总件数'],
-    [t.fish,'钓鱼总数'],[t.flowers,'杂交花'],[t.king,'梦幻果王'],[sorted.length,'记录天数']
-  ].map(x=>'<div class="tile"><span class="tile-num">'+x[0]+'</span><span class="tile-label">'+x[1]+'</span></div>').join('');
-  const coinsOf = d=>(d.income&&d.income.coins!=null)?d.income.coins:0;
-  const max = Math.max(...sorted.map(coinsOf),1);
-  $('chart').innerHTML = sorted.map(d=>{
-    const v = coinsOf(d);
-    const h = Math.round(v/max*100);
-    return '<div class="bar-col"><span class="bar-val">'+(d.income?v:'--')+'</span><div class="bar" style="height:'+h+'%"></div><span class="bar-date">'+d.date.slice(5).replace('-','/')+'</span></div>';
-  }).join('');
-})();
 
 /* ----- 食谱匹配（数据源 BWIKI 烹饪页 2026-12-04） ----- */
 /* 行格式：[菜名, [食材槽], 体力, 效果, 厨具, 难度, 来源(空=常驻/自由/秘方来源)] */
@@ -672,7 +548,7 @@ let rcStore = rcLoadStore() || { bag:RC_BAG.slice(), unlocked:Array.from(RC_UNLO
 if(!rcStore.stove || !Array.isArray(rcStore.stove.slots)) rcStore.stove={pot:'煮锅',slots:[]};
 if(!rcStore.tab) rcStore.tab='sim';
 const bagSet = new Set(rcStore.bag), unlSet = new Set(rcStore.unlocked);
-function rcSave(){ rcStore.bag=Array.from(bagSet); rcStore.unlocked=Array.from(unlSet); try{ localStorage.setItem(RC_KEY, JSON.stringify(rcStore)); }catch(e){} }
+function rcSave(){ rcStore.bag=Array.from(bagSet); rcStore.unlocked=Array.from(unlSet); rcStore.flowers=Array.from(fSet); try{ localStorage.setItem(RC_KEY, JSON.stringify(rcStore)); }catch(e){} }
 const rcState = { pot:'全部', diff:'全部', src:'全部', unl:'全部', only:false, q:'' };
 /* 菜谱槽 × 灶内食材 的完美匹配（分类槽按归属展开） */
 function rcMatch(rslots, ings){
@@ -763,11 +639,11 @@ function rcRender(){
       + '<div class="rc-ings">'+ings+'</div></div>';
   }).join('') : '<p class="rc-empty"><span>没有匹配的菜谱，换个筛选或补点食材试试。</span></p>';
 }
-function rcAll(){ rcRender(); stRender(); }
+function rcAll(){ rcRender(); stRender(); fAll(); }
 $('rcGrid').onclick = e=>{ const b=e.target.closest('[data-un]'); if(!b) return; const n=b.dataset.un; unlSet.has(n)?unlSet.delete(n):unlSet.add(n); rcSave(); rcAll(); };
 $('rcSearch').addEventListener('input', e=>{ rcState.q=e.target.value; rcRender(); });
-$('rcSeed').onclick = ()=>{ bagSet.clear(); RC_BAG.forEach(t=>bagSet.add(t)); unlSet.clear(); RC_UNLOCKED.forEach(t=>unlSet.add(t)); rcSave(); rcAll(); };
-$('rcReset').onclick = ()=>{ bagSet.clear(); unlSet.clear(); rcStore.stove={pot:'煮锅',slots:[]}; rcSave(); rcAll(); };
+$('rcSeed').onclick = ()=>{ bagSet.clear(); RC_BAG.forEach(t=>bagSet.add(t)); unlSet.clear(); RC_UNLOCKED.forEach(t=>unlSet.add(t)); fSet.clear(); F_SEED.forEach(t=>fSet.add(t)); rcSave(); rcAll(); };
+$('rcReset').onclick = ()=>{ bagSet.clear(); unlSet.clear(); fSet.clear(); rcStore.stove={pot:'煮锅',slots:[]}; rcSave(); rcAll(); };
 /* 名单批量解锁/锁定（单个切换在卡片按钮） */
 function rcBulk(lock){
   const names = ($('rcList').value||'').split(/[\n,，、;；\s]+/).map(s=>s.trim()).filter(Boolean);
@@ -779,23 +655,183 @@ function rcBulk(lock){
 }
 $('rcBulkUn').onclick = ()=>rcBulk(false);
 $('rcBulkLock').onclick = ()=>rcBulk(true);
+/* ----- 花朵工具（数据源 BWIKI 杂交页 2026-12-12，93 花） ----- */
+/* 行格式：[花名, 花种, 品质, 方式(初始/自交/杂交/待考), [[父A,父B]...](可多组合), 颜色, 原产星系] */
+const FLOWERS = [
+['白冰凌花','冰凌花','白色','初始',[],'白色','星屿特产'],
+['橙冰凌花','冰凌花','白色','初始',[],'橙色','星屿特产'],
+['红冰凌花','冰凌花','白色','初始',[],'红色','星屿特产'],
+['奶黄冰凌花','冰凌花','蓝色','杂交',[['白冰凌花','橙冰凌花']],'黄色','星屿特产'],
+['奶桃冰凌花','冰凌花','蓝色','杂交',[['白冰凌花','红冰凌花']],'粉色','星屿特产'],
+['浅蓝冰凌花','冰凌花','紫色','杂交',[['白冰凌花','奶黄冰凌花']],'蓝色','星屿特产'],
+['寒霜冰凌花','冰凌花','金色','杂交',[['白冰凌花','浅蓝冰凌花']],'白色、蓝色','星屿特产'],
+['绿向日葵','向日葵','白色','初始',[],'绿色','塔法'],
+['红向日葵','向日葵','白色','初始',[],'红色','塔法'],
+['黄向日葵','向日葵','白色','初始',[],'黄色','塔法'],
+['奶黄向日葵','向日葵','蓝色','自交',[['绿向日葵','绿向日葵']],'黄色','塔法'],
+['炽橙向日葵','向日葵','蓝色','杂交',[['黄向日葵','红向日葵']],'橙色','塔法'],
+['淡粉向日葵','向日葵','紫色','杂交',[['炽橙向日葵','奶黄向日葵']],'白色、粉色','塔法'],
+['紫大花马齿苋','大花马齿苋','白色','初始',[],'紫色','星屿特产'],
+['黄大花马齿苋','大花马齿苋','白色','初始',[],'黄色','星屿特产'],
+['白大花马齿苋','大花马齿苋','白色','初始',[],'白色','星屿特产'],
+['嫣红大花马齿苋','大花马齿苋','蓝色','杂交',[['白大花马齿苋','紫大花马齿苋']],'红色','星屿特产'],
+['炽橙大花马齿苋','大花马齿苋','蓝色','杂交',[['黄大花马齿苋','紫大花马齿苋']],'橙色','星屿特产'],
+['奶桃大花马齿苋','大花马齿苋','紫色','杂交',[['白大花马齿苋','嫣红大花马齿苋']],'白色、粉色','星屿特产'],
+['霞粉大花马齿苋','大花马齿苋','金色','自交',[['奶桃大花马齿苋','奶桃大花马齿苋']],'白色、粉色','星屿特产'],
+['绮霞大花马齿苋','大花马齿苋','金色','杂交',[['黄大花马齿苋','奶桃大花马齿苋']],'黄色、红色','星屿特产'],
+['黄小丽花','小丽花','白色','初始',[],'黄色','星屿特产'],
+['青小丽花','小丽花','白色','初始',[],'青色','星屿特产'],
+['橙小丽花','小丽花','白色','初始',[],'橙色','星屿特产'],
+['淡粉小丽花','小丽花','蓝色','杂交',[['黄小丽花','橙小丽花']],'粉色','星屿特产'],
+['奶黄小丽花','小丽花','蓝色','杂交',[['黄小丽花','青小丽花']],'黄色','星屿特产'],
+['奶桃小丽花','小丽花','紫色','待考',[],'白色、粉色','星屿特产'],
+['嫣紫小丽花','小丽花','紫色','自交',[['淡粉小丽花','淡粉小丽花']],'红色、紫色','星屿特产'],
+['紫帝王花','帝王花','白色','初始',[],'紫色','塔法'],
+['白帝王花','帝王花','白色','初始',[],'白色','塔法'],
+['红帝王花','帝王花','白色','初始',[],'红色','塔法'],
+['奶桃帝王花','帝王花','蓝色','杂交',[['白帝王花','紫帝王花']],'粉色','塔法'],
+['瑰茶帝王花','帝王花','蓝色','自交',[['红帝王花','红帝王花']],'红色','塔法'],
+['炽霞帝王花','帝王花','紫色','自交',[['瑰茶帝王花','瑰茶帝王花']],'黄色、红色','塔法'],
+['粉月季','月季','白色','初始',[],'粉色','禾夏'],
+['青月季','月季','白色','初始',[],'青色','禾夏'],
+['蓝月季','月季','白色','初始',[],'蓝色','禾夏'],
+['奶黄月季','月季','蓝色','自交',[['青月季','青月季']],'黄色','禾夏'],
+['紫霞月季','月季','蓝色','杂交',[['蓝月季','粉月季']],'紫色','禾夏'],
+['黑绒月季','月季','紫色','自交',[['紫霞月季','紫霞月季']],'红色、黑色','禾夏'],
+['红朱顶红','朱顶红','白色','初始',[],'红色','塔法'],
+['白朱顶红','朱顶红','白色','初始',[],'白色','塔法'],
+['橘朱顶红','朱顶红','白色','初始',[],'橙色','塔法'],
+['雀黄朱顶红','朱顶红','蓝色','自交',[['橘朱顶红','橘朱顶红']],'黄色','塔法'],
+['奶桃朱顶红','朱顶红','蓝色','杂交',[['白朱顶红','红朱顶红']],'粉色','塔法'],
+['青夏朱顶红','朱顶红','紫色','自交',[['雀黄朱顶红','雀黄朱顶红']],'白色、绿色','塔法'],
+['黄百合','百合','白色','初始',[],'黄色','禾夏'],
+['青百合','百合','白色','初始',[],'青色','禾夏'],
+['白百合','百合','白色','初始',[],'白色','禾夏'],
+['灿黄百合','百合','蓝色','杂交',[['黄百合','白百合']],'黄色','禾夏'],
+['紫霞百合','百合','蓝色','自交',[['青百合','青百合']],'紫色','禾夏'],
+['黑绒百合','百合','紫色','自交',[['紫霞百合','紫霞百合']],'红色、黑色','禾夏'],
+['蓝百子莲','百子莲','白色','初始',[],'蓝色','星屿特产'],
+['紫百子莲','百子莲','白色','初始',[],'紫色','星屿特产'],
+['白百子莲','百子莲','白色','初始',[],'白色','星屿特产'],
+['蓝白百子莲','百子莲','蓝色','杂交',[['白百子莲','蓝百子莲']],'蓝色','星屿特产'],
+['奶桃百子莲','百子莲','蓝色','杂交',[['白百子莲','紫百子莲']],'粉色','星屿特产'],
+['黑绒百子莲','百子莲','紫色','杂交',[['奶桃百子莲','紫百子莲']],'紫色、黑色','星屿特产'],
+['摇蓝百子莲','百子莲','紫色','杂交',[['蓝白百子莲','白百子莲']],'白色、蓝色','星屿特产'],
+['白矮牵牛','矮牵牛','白色','初始',[],'白色','全地区'],
+['红矮牵牛','矮牵牛','白色','初始',[],'红色','全地区'],
+['紫矮牵牛','矮牵牛','白色','初始',[],'紫色','全地区'],
+['浅紫矮牵牛','矮牵牛','蓝色','待考',[],'紫色','全地区'],
+['朝颜矮牵牛','矮牵牛','蓝色','待考',[],'粉色','全地区'],
+['浅蓝矮牵牛','矮牵牛','紫色','待考',[],'白色、蓝色','全地区'],
+['青紫罗兰','紫罗兰','白色','初始',[],'青色','星屿特产'],
+['紫罗兰','紫罗兰','白色','初始',[],'紫色','星屿特产'],
+['粉紫罗兰','紫罗兰','白色','初始',[],'紫色','星屿特产'],
+['鹅黄紫罗兰','紫罗兰','蓝色','杂交',[['粉紫罗兰','青紫罗兰']],'黄色','星屿特产'],
+['嫣红紫罗兰','紫罗兰','蓝色','杂交',[['紫罗兰','粉紫罗兰']],'红色','星屿特产'],
+['嫣夜紫罗兰','紫罗兰','紫色','杂交',[['紫罗兰','嫣红紫罗兰']],'蓝色、紫色','星屿特产'],
+['雾绒紫罗兰','紫罗兰','金色','自交',[['嫣夜紫罗兰','嫣夜紫罗兰']],'白色、黑色','星屿特产'],
+['星什紫罗兰','紫罗兰','金色','杂交',[['嫣夜紫罗兰','鹅黄紫罗兰']],'白色、紫色','星屿特产'],
+['橙美人蕉','美人蕉','白色','初始',[],'橙色','塔法'],
+['黄美人蕉','美人蕉','白色','初始',[],'黄色','塔法'],
+['红美人蕉','美人蕉','白色','初始',[],'红色','塔法'],
+['炽金美人蕉','美人蕉','蓝色','自交',[['黄美人蕉','黄美人蕉']],'黄色','星屿特产'],
+['奶桃美人蕉','美人蕉','蓝色','杂交',[['红美人蕉','橙美人蕉']],'粉色','星屿特产'],
+['玉金美人蕉','美人蕉','紫色','自交',[['炽金美人蕉','炽金美人蕉']],'白色、黄色','星屿特产'],
+['香槟美人蕉','美人蕉','金色','杂交',[['奶桃美人蕉','玉金美人蕉']],'白色、粉色','星屿特产'],
+['白雏菊','雏菊','白色','初始',[],'白色','禾夏'],
+['青雏菊','雏菊','白色','初始',[],'青色','禾夏'],
+['黄雏菊','雏菊','白色','初始',[],'黄色','禾夏'],
+['淡粉雏菊','雏菊','蓝色','杂交',[['白雏菊','黄雏菊']],'粉色','禾夏'],
+['青夏雏菊','雏菊','蓝色','自交',[['青雏菊','青雏菊']],'绿色','禾夏'],
+['堇紫雏菊','雏菊','紫色','杂交',[['淡粉雏菊','青夏雏菊']],'蓝色、紫色','禾夏'],
+['黄风铃草','风铃草','白色','初始',[],'黄色','星屿特产'],
+['白风铃草','风铃草','白色','初始',[],'白色','星屿特产'],
+['青风铃草','风铃草','白色','初始',[],'青色','星屿特产'],
+['浅粉风铃草','风铃草','蓝色','自交',[['白风铃草','白风铃草']],'粉色','星屿特产'],
+['淡蓝风铃草','风铃草','蓝色','杂交',[['黄风铃草','青风铃草']],'蓝色','星屿特产'],
+['绯粉风铃草','风铃草','紫色','杂交',[['黄风铃草','浅粉风铃草']],'白色、粉色','星屿特产'],
+['星漫风铃草','风铃草','金色','自交/杂交',[['绯粉风铃草','绯粉风铃草'],['绯粉风铃草','淡蓝风铃草']],'白色、紫色','星屿特产']
+];
+const F_MAP = {}; FLOWERS.forEach(f=>{ F_MAP[f[0]]=f; });
+const F_SPECIES = []; FLOWERS.forEach(f=>{ if(!F_SPECIES.includes(f[1])) F_SPECIES.push(f[1]); });
+const F_SEED = ['粉月季','蓝月季','紫霞月季','炽橙向日葵','奶桃帝王花','淡粉雏菊'];
+if(!rcStore.ftab) rcStore.ftab='fpath';
+if(!Array.isArray(rcStore.flowers)) rcStore.flowers=F_SEED.slice();
+const fSet = new Set(rcStore.flowers);
+const fState = { q:'', sp:'全部', ql:'全部' };
+const fbState = { q:'', ql:'全部', unl:'全部' };
+let fSel = '黑绒月季';
+function fPathHtml(name, seen){
+  const f=F_MAP[name];
+  if(!f) return '<li><span class="fp-m"><span>未知花名</span></span></li>';
+  const node='<div class="fp-node"><button class="rc-chip ing'+(name===fSel?' on':'')+'" data-f="'+esc(name)+'"><span>'+esc(name)+'</span></button><span class="fp-q fp-q-'+f[2]+'"><span>'+f[2]+'</span></span><span class="fp-m"><span>'+esc(f[3]==='初始'?'初始花色':f[3]==='待考'?'组合待考':f[3])+(f[4].length?' · '+f[4].map(p=>p.join(' + ')).join(' ／ '):'')+'</span></span></div>';
+  if(seen.includes(name)) return '<li>'+node+'<span class="fp-m"><span>（循环，止）</span></span></li>';
+  if(!f[4].length) return '<li>'+node+'</li>';
+  return '<li>'+node+f[4].map(p=>'<ul>'+p.map(pp=>fPathHtml(pp, seen.concat(name))).join('')+'</ul>').join('')+'</li>';
+}
+function fRender(){
+  rcChips($('fQ'), ['全部','白色','蓝色','紫色','金色'], fState.ql, v=>{ fState.ql=v; fRender(); });
+  rcChips($('fSp'), ['全部'].concat(F_SPECIES), fState.sp, v=>{ fState.sp=v; fRender(); });
+  const q=fState.q.trim();
+  const list=FLOWERS.filter(f=> (fState.sp==='全部'||f[1]===fState.sp) && (fState.ql==='全部'||f[2]===fState.ql) && (!q||f[0].includes(q)||f[1].includes(q)));
+  $('fList').innerHTML = list.length ? list.map(f=>'<button class="rc-chip ing'+(f[0]===fSel?' on':'')+'" data-f="'+esc(f[0])+'"><span>'+esc(f[0])+'</span></button>').join('') : '<span class="st-none"><span>无匹配花</span></span>';
+  const f=F_MAP[fSel];
+  const kids=FLOWERS.filter(x=>x[4].some(p=>p.includes(fSel))).map(x=>x[0]);
+  $('fPath').innerHTML = '<div class="fp-node"><span class="rc-name"><span>'+esc(fSel)+'</span></span><span class="fp-q fp-q-'+f[2]+'"><span>'+f[2]+'</span></span><span class="fp-m"><span>'+esc(f[1])+' · '+esc(f[6])+' · 颜色'+esc(f[5])+'</span></span></div>'
+    + '<ul class="fp-tree">'+fPathHtml(fSel,[])+'</ul>'
+    + (kids.length?'<p class="fp-m" style="margin-top:10px"><span>可作亲本产出：'+kids.map(n=>'<button class="rc-chip" data-f="'+esc(n)+'"><span>'+esc(n)+'</span></button>').join(' ')+'</span></p>':'');
+}
+function fbRender(){
+  rcChips($('fbQ'), ['全部','白色','蓝色','紫色','金色'], fbState.ql, v=>{ fbState.ql=v; fbRender(); });
+  rcChips($('fbUnl'), ['全部','已解锁','未解锁'], fbState.unl, v=>{ fbState.unl=v; fbRender(); });
+  const q=fbState.q.trim();
+  const list=FLOWERS.filter(f=> (fbState.ql==='全部'||f[2]===fbState.ql) && (fbState.unl==='全部'||(fbState.unl==='已解锁')===fSet.has(f[0])) && (!q||f[0].includes(q)||f[1].includes(q)));
+  $('fbCount').innerHTML='<span>共 '+list.length+' 花 · 其中已解锁 '+list.filter(f=>fSet.has(f[0])).length+'（全表 93 · 已解锁 '+fSet.size+'）</span>';
+  $('fbGrid').innerHTML=list.map(f=>{ const un=fSet.has(f[0]);
+    return '<div class="rc-card'+(un?'':' locked')+'"><div class="rc-head"><span class="rc-name"><span>'+esc(f[0])+'</span></span><span class="fp-q fp-q-'+f[2]+'"><span>'+f[2]+'</span></span>'+(un?'<span class="rc-can-badge"><span>已解锁</span></span>':'')+'</div>'
+      + '<div class="rc-meta"><span>'+esc(f[1])+'</span><span>'+esc(f[6])+'</span><span>'+esc(f[3]==='初始'?'初始花色':f[3]==='待考'?'组合待考':f[3])+'</span><button class="rc-unlock-btn'+(un?' on':'')+'" data-fun="'+esc(f[0])+'"><span>'+(un?'已解锁 ✓':'标解锁')+'</span></button></div>'
+      + '<div class="rc-ings">'+(f[4].length?f[4].map(p=>'<span class="rc-ing"><span>'+esc(p.join(' + '))+'</span></span>').join(''):'<span class="rc-ing"><span>'+esc(f[5])+'</span></span>')+'</div></div>';
+  }).join('');
+}
+function fAll(){ fRender(); fbRender(); }
+$('fList').onclick = e=>{ const b=e.target.closest('[data-f]'); if(!b) return; fSel=b.dataset.f; fRender(); };
+$('fPath').onclick = e=>{ const b=e.target.closest('[data-f]'); if(!b) return; fSel=b.dataset.f; fRender(); };
+$('fbGrid').onclick = e=>{ const b=e.target.closest('[data-fun]'); if(!b) return; const n=b.dataset.fun; fSet.has(n)?fSet.delete(n):fSet.add(n); rcSave(); fAll(); };
+$('fSearch').addEventListener('input', e=>{ fState.q=e.target.value; fRender(); });
+$('fbSearch').addEventListener('input', e=>{ fbState.q=e.target.value; fbRender(); });
+function fBulk(lock){
+  const names=($('fbList').value||'').split(/[\n,，、;；\s]+/).map(s=>s.trim()).filter(Boolean);
+  const hit=[], miss=[];
+  names.forEach(n=>{ if(F_MAP[n]){ hit.push(n); lock?fSet.delete(n):fSet.add(n); } else miss.push(n); });
+  rcSave(); fAll();
+  $('fbBulkMsg').innerHTML='<span>'+(lock?'锁定':'解锁')+' '+hit.length+' 花'+(miss.length?'；未识别 '+miss.length+' 个：'+esc(miss.slice(0,6).join('、'))+(miss.length>6?'…':''):'')+'</span>';
+}
+$('fbBulkUn').onclick = ()=>fBulk(false);
+$('fbBulkLock').onclick = ()=>fBulk(true);
 /* ----- 左侧侧边栏视图切换 ----- */
 function setView(v, target){
+  if(v!=='recipes' && v!=='flowers') v='recipes';
   $('viewRecipes').hidden = (v!=='recipes');
-  $('viewDiary').hidden = (v!=='diary');
-  let t = target || (v==='recipes' ? (rcStore.tab||'sim') : 'today');
+  $('viewFlowers').hidden = (v!=='flowers');
+  let t = target || (v==='recipes' ? (rcStore.tab||'sim') : (rcStore.ftab||'fpath'));
   if(v==='recipes'){
     if(t!=='sim' && t!=='book') t='sim';
-    rcStore.tab=t; rcSave();
+    rcStore.tab=t;
     $('sim').hidden = (t!=='sim');
     $('book').hidden = (t!=='book');
+  }else{
+    if(t!=='fpath' && t!=='fbook') t='fpath';
+    rcStore.ftab=t;
+    $('fpath').hidden = (t!=='fpath');
+    $('fbook').hidden = (t!=='fbook');
   }
+  rcSave();
   document.querySelectorAll('#sideNav button').forEach(b=>b.classList.toggle('on', b.dataset.view===v && b.dataset.target===t));
   try{ localStorage.setItem('xbgd_view', v); }catch(e){}
   return t;
 }
 $('sideNav').onclick = e=>{ const b=e.target.closest('button'); if(!b) return; const t=setView(b.dataset.view, b.dataset.target); const el=document.getElementById(t); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); };
-$('brandLink').onclick = e=>{ e.preventDefault(); setView('diary','today'); window.scrollTo({top:0}); };
+$('brandLink').onclick = e=>{ e.preventDefault(); setView('recipes','sim'); window.scrollTo({top:0}); };
 rcAll();
 setView((()=>{ try{ return localStorage.getItem('xbgd_view')||'recipes'; }catch(e){ return 'recipes'; } })());
 </script>
