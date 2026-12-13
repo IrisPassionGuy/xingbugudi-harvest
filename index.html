@@ -167,6 +167,9 @@ a{color:var(--green);text-decoration:none}
 .rc-adv summary{cursor:pointer;padding:4px 0}
 .rc-unlock-btn{cursor:pointer;border:none;background:#f2efdf;border-radius:999px;padding:1px 10px;font-size:.72rem;color:var(--ink-soft)}
 .rc-unlock-btn.on{background:#e4f0dc;color:#3f6b3f}
+.rc-bulk{display:flex;flex-direction:column;gap:8px;background:#fbfaf3;border:1px dashed var(--line);border-radius:14px;padding:10px 12px}
+.rc-bulk textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.85rem;background:var(--card);color:var(--ink);outline:none;resize:vertical;font-family:inherit}
+.rc-bulk textarea:focus{border-color:var(--green-soft)}
 .nav-links .tab.on{background:var(--green);color:#fff;border-radius:999px;padding:4px 12px}
 .subnav{border-top:1px dashed var(--line);padding-top:6px;margin-top:6px}
 .subnav .nav-links a{font-size:.82rem}
@@ -218,8 +221,8 @@ footer .foot-title{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;color:#f
 <div class="layout">
 <aside class="side" id="sideNav">
   <h4><span>🍳 食谱工具</span></h4>
-  <button data-view="recipes" data-target="recipes" class="on"><span>炉灶模拟</span></button>
-  <button data-view="recipes" data-target="book"><span>背包 & 菜谱书</span></button>
+  <button data-view="recipes" data-target="sim" class="on"><span>烹饪模拟</span></button>
+  <button data-view="recipes" data-target="book"><span>菜谱图鉴</span></button>
   <h4><span>🌾 收获日记</span></h4>
   <button data-view="diary" data-target="today"><span>今日收获</span></button>
   <button data-view="diary" data-target="log"><span>收获日志</span></button>
@@ -232,9 +235,10 @@ footer .foot-title{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;color:#f
 <div id="viewRecipes" class="view">
 <main>
   <section id="recipes" class="section">
+    <div id="sim">
     <div class="sec-head">
-      <h2><span>炉灶模拟</span></h2>
-      <p class="sec-sub"><span>选食材入灶（含品质）看能做哪些菜 · 背包与解锁仅存本浏览器</span></p>
+      <h2><span>烹饪模拟</span></h2>
+      <p class="sec-sub"><span>选食材入灶（含品质）看能做哪些菜 · 解锁状态取自菜谱图鉴</span></p>
     </div>
     <div class="stove">
       <div class="st-top">
@@ -245,9 +249,11 @@ footer .foot-title{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;color:#f
       <div class="st-result" id="stResult"></div>
       <div class="st-shelf" id="stShelf"></div>
     </div>
-    <div class="sec-head" id="book" style="margin-top:26px">
-      <h2 style="font-size:1.15rem"><span>我的背包 & 菜谱书</span></h2>
-      <p class="sec-sub"><span>勾选拥有的食材、点菜谱卡「标解锁」维护解锁 · 自动本地保存</span></p>
+    </div>
+    <div id="book" hidden>
+    <div class="sec-head">
+      <h2><span>菜谱图鉴</span></h2>
+      <p class="sec-sub"><span>单个点卡片「标解锁」，或粘贴名单批量解锁/锁定 · 自动本地保存</span></p>
     </div>
     <div class="rc-controls">
       <div class="rc-row">
@@ -255,17 +261,28 @@ footer .foot-title{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;color:#f
         <button class="rc-btn" id="rcSeed"><span>载入 12-08 示例</span></button>
         <button class="rc-btn ghost" id="rcReset"><span>清空我的数据</span></button>
       </div>
-      <div class="rc-row"><span class="rc-label"><span>菜谱书</span></span><span class="rc-row" id="rcUnl"></span><span class="rc-row" id="rcOnly"></span></div>
+      <div class="rc-row"><span class="rc-label"><span>解锁</span></span><span class="rc-row" id="rcUnl"></span><span class="rc-row" id="rcOnly"></span></div>
+      <div class="rc-bulk">
+        <textarea id="rcList" placeholder="粘贴菜名名单：每行一个或逗号/空格分隔，如：海胆龙虾汤,炒蟹贝"></textarea>
+        <div class="rc-row">
+          <button class="rc-btn" id="rcBulkUn"><span>按名单解锁</span></button>
+          <button class="rc-btn ghost" id="rcBulkLock"><span>按名单锁定</span></button>
+          <span class="st-hint" id="rcBulkMsg"></span>
+        </div>
+      </div>
       <details class="rc-adv"><summary><span>高级筛选（厨具 / 难度 / 来源）</span></summary>
         <div class="rc-row"><span class="rc-label"><span>厨具</span></span><span class="rc-row" id="rcPot"></span></div>
         <div class="rc-row"><span class="rc-label"><span>难度</span></span><span class="rc-row" id="rcDiff"></span></div>
         <div class="rc-row"><span class="rc-label"><span>来源</span></span><span class="rc-row" id="rcSrc"></span></div>
       </details>
-      <div id="rcBag"></div>
+      <details class="rc-adv"><summary><span>我的背包（勾选后卡片显示食材齐/差料）</span></summary>
+        <div id="rcBag"></div>
+      </details>
     </div>
     <p class="sec-sub" id="rcCount" style="margin-bottom:14px"></p>
     <div class="rc-grid" id="rcGrid"></div>
     <p class="rc-foot"><span>口径：分类归属（番茄→蔬菜等）为推断；自由什锦档位＝最低食材品质（绿→家常、蓝→珍稀、紫/金→梦幻，推断），以游戏内为准；部分高阶菜按二手攻略需对应品质主料，本工具不做品质门槛。奇迹盛宴＝对应厨具类型概率产出（体力180）；神秘的菜＝失败产物。背包/解锁/炉灶存于本浏览器 localStorage，其他人打开本页各自勾选互不影响；「载入 12-08 示例」可一键恢复站主快照。</span></p>
+    </div>
   </section>
 </main>
 </div>
@@ -653,6 +670,7 @@ const RC_KEY = 'xbgd_rc_v1';
 function rcLoadStore(){ try{ const s=JSON.parse(localStorage.getItem(RC_KEY)); if(s && Array.isArray(s.bag) && Array.isArray(s.unlocked)) return s; }catch(e){} return null; }
 let rcStore = rcLoadStore() || { bag:RC_BAG.slice(), unlocked:Array.from(RC_UNLOCKED), stove:{pot:'煮锅',slots:[]} };
 if(!rcStore.stove || !Array.isArray(rcStore.stove.slots)) rcStore.stove={pot:'煮锅',slots:[]};
+if(!rcStore.tab) rcStore.tab='sim';
 const bagSet = new Set(rcStore.bag), unlSet = new Set(rcStore.unlocked);
 function rcSave(){ rcStore.bag=Array.from(bagSet); rcStore.unlocked=Array.from(unlSet); try{ localStorage.setItem(RC_KEY, JSON.stringify(rcStore)); }catch(e){} }
 const rcState = { pot:'全部', diff:'全部', src:'全部', unl:'全部', only:false, q:'' };
@@ -750,11 +768,28 @@ $('rcGrid').onclick = e=>{ const b=e.target.closest('[data-un]'); if(!b) return;
 $('rcSearch').addEventListener('input', e=>{ rcState.q=e.target.value; rcRender(); });
 $('rcSeed').onclick = ()=>{ bagSet.clear(); RC_BAG.forEach(t=>bagSet.add(t)); unlSet.clear(); RC_UNLOCKED.forEach(t=>unlSet.add(t)); rcSave(); rcAll(); };
 $('rcReset').onclick = ()=>{ bagSet.clear(); unlSet.clear(); rcStore.stove={pot:'煮锅',slots:[]}; rcSave(); rcAll(); };
+/* 名单批量解锁/锁定（单个切换在卡片按钮） */
+function rcBulk(lock){
+  const names = ($('rcList').value||'').split(/[\n,，、;；\s]+/).map(s=>s.trim()).filter(Boolean);
+  const known = new Set(RECIPES.map(r=>r[0]));
+  const hit=[], miss=[];
+  names.forEach(n=>{ if(known.has(n)){ hit.push(n); lock?unlSet.delete(n):unlSet.add(n); } else miss.push(n); });
+  rcSave(); rcAll();
+  $('rcBulkMsg').innerHTML = '<span>'+(lock?'锁定':'解锁')+' '+hit.length+' 道'+(miss.length?'；未识别 '+miss.length+' 个：'+esc(miss.slice(0,6).join('、'))+(miss.length>6?'…':''):'')+'</span>';
+}
+$('rcBulkUn').onclick = ()=>rcBulk(false);
+$('rcBulkLock').onclick = ()=>rcBulk(true);
 /* ----- 左侧侧边栏视图切换 ----- */
 function setView(v, target){
   $('viewRecipes').hidden = (v!=='recipes');
   $('viewDiary').hidden = (v!=='diary');
-  const t = target || (v==='recipes' ? 'recipes' : 'today');
+  let t = target || (v==='recipes' ? (rcStore.tab||'sim') : 'today');
+  if(v==='recipes'){
+    if(t!=='sim' && t!=='book') t='sim';
+    rcStore.tab=t; rcSave();
+    $('sim').hidden = (t!=='sim');
+    $('book').hidden = (t!=='book');
+  }
   document.querySelectorAll('#sideNav button').forEach(b=>b.classList.toggle('on', b.dataset.view===v && b.dataset.target===t));
   try{ localStorage.setItem('xbgd_view', v); }catch(e){}
   return t;
