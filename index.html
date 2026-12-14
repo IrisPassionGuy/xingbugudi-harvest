@@ -168,8 +168,16 @@ a{color:var(--green);text-decoration:none}
 .rc-unlock-btn{cursor:pointer;border:none;background:#f2efdf;border-radius:999px;padding:1px 10px;font-size:.72rem;color:var(--ink-soft)}
 .rc-unlock-btn.on{background:#e4f0dc;color:#3f6b3f}
 .rc-bulk{display:flex;flex-direction:column;gap:8px;background:#fbfaf3;border:1px dashed var(--line);border-radius:14px;padding:10px 12px}
-.rc-bulk textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.85rem;background:var(--card);color:var(--ink);outline:none;resize:vertical;font-family:inherit}
-.rc-bulk textarea:focus{border-color:var(--green-soft)}
+.sg-wrap{position:relative;flex:1;min-width:180px;display:flex}
+.sg-wrap .rc-search{flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-height:46px;cursor:text}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--green-soft);background:#e4f0dc;color:#3f6b3f;border-radius:999px;padding:2px 8px;font-size:.78rem;font-weight:700}
+.chip.bad{border-color:#c0392b;background:#fdecea;color:#c0392b}
+.chip button{border:none;background:none;color:inherit;cursor:pointer;font-size:.8rem;padding:0 2px}
+.chip-in{flex:1;min-width:150px;border:none;outline:none;font:inherit;font-size:.85rem;background:transparent;color:var(--ink)}
+.suggest{position:absolute;z-index:40;left:0;right:0;top:100%;margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 18px rgba(88,129,87,.15);max-height:224px;overflow:auto}
+.suggest div{padding:6px 12px;font-size:.85rem;cursor:pointer}
+.suggest div.on,.suggest div:hover{background:#e4f0dc}
 .fp-wrap{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
 .fp-list{flex:1 1 260px;max-height:420px;overflow:auto;display:flex;flex-wrap:wrap;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
 .fp-path{flex:2 1 340px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
@@ -263,17 +271,18 @@ footer .foot-title{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;color:#f
     <div id="book" hidden>
     <div class="sec-head">
       <h2><span>菜谱图鉴</span></h2>
-      <p class="sec-sub"><span>单个点卡片「标解锁」，或粘贴名单批量解锁/锁定 · 自动本地保存</span></p>
+      <p class="sec-sub"><span>单个点卡片「标解锁」；名单输入有补全，回车/逗号/换行成胶囊、粘贴自动拆分 · 自动本地保存</span></p>
     </div>
     <div class="rc-controls">
       <div class="rc-row">
-        <input class="rc-search" id="rcSearch" type="search" placeholder="搜索菜名 / 食材 / 效果，如：龙虾、翻土">
+        <span class="sg-wrap"><input class="rc-search" id="rcSearch" type="search" placeholder="搜索菜名 / 食材 / 效果（输入有补全）" autocomplete="off"><div class="suggest" id="rcSearchSug" hidden></div></span>
         <button class="rc-btn" id="rcSeed"><span>载入 12-08 示例</span></button>
         <button class="rc-btn ghost" id="rcReset"><span>清空我的数据</span></button>
       </div>
       <div class="rc-row"><span class="rc-label"><span>解锁</span></span><span class="rc-row" id="rcUnl"></span><span class="rc-row" id="rcOnly"></span></div>
       <div class="rc-bulk">
-        <textarea id="rcList" placeholder="粘贴菜名名单：每行一个或逗号/空格分隔，如：海胆龙虾汤,炒蟹贝"></textarea>
+        <span class="st-hint"><span>输入菜名自动补全；回车 / 逗号 / 换行成胶囊，粘贴名单自动拆分；红胶囊＝未识别，不参与解锁</span></span>
+        <div class="sg-wrap"><div class="chips" id="rcChipsBox"><input id="rcChipIn" class="chip-in" placeholder="输入菜名，回车成胶囊；可直接粘贴多行名单" autocomplete="off"></div><div class="suggest" id="rcSug" hidden></div></div>
         <div class="rc-row">
           <button class="rc-btn" id="rcBulkUn"><span>按名单解锁</span></button>
           <button class="rc-btn ghost" id="rcBulkLock"><span>按名单锁定</span></button>
@@ -320,12 +329,13 @@ footer .foot-title{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;color:#f
     <div id="fbook" hidden>
     <div class="sec-head">
       <h2><span>花朵图鉴</span></h2>
-      <p class="sec-sub"><span>单个点卡片「标解锁」或粘贴名单批量解锁/锁定 · 与菜谱图鉴同一本地缓存</span></p>
+      <p class="sec-sub"><span>单个点卡片「标解锁」；名单输入有补全与胶囊拆分 · 与菜谱图鉴同一本地缓存</span></p>
     </div>
     <div class="rc-controls">
-      <div class="rc-row"><input class="rc-search" id="fbSearch" type="search" placeholder="搜索花名 / 花种"><span class="rc-row" id="fbQ"></span><span class="rc-row" id="fbUnl"></span></div>
+      <div class="rc-row"><span class="sg-wrap"><input class="rc-search" id="fbSearch" type="search" placeholder="搜索花名 / 花种（输入有补全）" autocomplete="off"><div class="suggest" id="fbSearchSug" hidden></div></span><span class="rc-row" id="fbQ"></span><span class="rc-row" id="fbUnl"></span></div>
       <div class="rc-bulk">
-        <textarea id="fbList" placeholder="粘贴花名名单：每行一个或逗号/空格分隔，如：黑绒月季,炽霞帝王花"></textarea>
+        <span class="st-hint"><span>输入花名自动补全；回车 / 逗号 / 换行成胶囊，粘贴名单自动拆分；红胶囊＝未识别，不参与解锁</span></span>
+        <div class="sg-wrap"><div class="chips" id="fbChipsBox"><input id="fbChipIn" class="chip-in" placeholder="输入花名，回车成胶囊；可直接粘贴多行名单" autocomplete="off"></div><div class="suggest" id="fbSug" hidden></div></div>
         <div class="rc-row"><button class="rc-btn" id="fbBulkUn"><span>按名单解锁</span></button><button class="rc-btn ghost" id="fbBulkLock"><span>按名单锁定</span></button><span class="st-hint" id="fbBulkMsg"></span></div>
       </div>
     </div>
@@ -644,13 +654,49 @@ $('rcGrid').onclick = e=>{ const b=e.target.closest('[data-un]'); if(!b) return;
 $('rcSearch').addEventListener('input', e=>{ rcState.q=e.target.value; rcRender(); });
 $('rcSeed').onclick = ()=>{ bagSet.clear(); RC_BAG.forEach(t=>bagSet.add(t)); unlSet.clear(); RC_UNLOCKED.forEach(t=>unlSet.add(t)); fSet.clear(); F_SEED.forEach(t=>fSet.add(t)); rcSave(); rcAll(); };
 $('rcReset').onclick = ()=>{ bagSet.clear(); unlSet.clear(); fSet.clear(); rcStore.stove={pot:'煮锅',slots:[]}; rcSave(); rcAll(); };
-/* 名单批量解锁/锁定（单个切换在卡片按钮） */
+/* ----- 输入补全 + 胶囊名单（菜谱/花朵图鉴共用） ----- */
+function suggestAttach(inp, sug, getNames, onPick){
+  let items=[], idx=-1;
+  const hide=()=>{ sug.hidden=true; items=[]; idx=-1; };
+  const paint=()=>{ [...sug.children].forEach((c,i)=>c.classList.toggle('on', i===idx)); };
+  const show=()=>{ const v=inp.value.trim(); if(!v){ hide(); return; }
+    items=getNames().filter(n=>n.includes(v)).slice(0,8);
+    if(!items.length){ hide(); return; }
+    idx=-1; sug.innerHTML=items.map((n,i)=>'<div data-i="'+i+'"><span>'+esc(n)+'</span></div>').join(''); sug.hidden=false; };
+  inp.addEventListener('input', show);
+  inp.addEventListener('keydown', e=>{ if(sug.hidden) return;
+    if(e.key==='ArrowDown'){ idx=(idx+1)%items.length; paint(); e.preventDefault(); }
+    else if(e.key==='ArrowUp'){ idx=(idx-1+items.length)%items.length; paint(); e.preventDefault(); }
+    else if(e.key==='Enter' && idx>=0){ onPick(items[idx]); hide(); e.preventDefault(); }
+    else if(e.key==='Escape'){ hide(); } });
+  sug.addEventListener('mousedown', e=>{ const d=e.target.closest('div[data-i]'); if(d){ onPick(items[+d.dataset.i]); hide(); e.preventDefault(); } });
+  inp.addEventListener('blur', ()=>setTimeout(hide,150));
+  return { hide };
+}
+function tagBox(boxId, inId, sugId, getNames){
+  const box=$(boxId), inp=$(inId); let tags=[];
+  const render=()=>{ box.querySelectorAll('.chip').forEach(c=>c.remove());
+    tags.forEach((t,i)=>{ const s=document.createElement('span'); s.className='chip'+(t.ok?'':' bad');
+      s.innerHTML='<span>'+esc(t.name)+'</span><button type="button" data-i="'+i+'" title="移除">×</button>'; box.insertBefore(s, inp); }); };
+  function commit(text){ const ts=String(text).split(/[\n,，、;；\s]+/).map(s=>s.trim()).filter(Boolean); if(!ts.length) return;
+    const known=new Set(getNames()); ts.forEach(t=>tags.push({name:t, ok:known.has(t)})); inp.value=''; sg.hide(); render(); }
+  const sg=suggestAttach(inp, $(sugId), getNames, n=>commit(n));
+  box.addEventListener('click', e=>{ const b=e.target.closest('button[data-i]'); if(b){ tags.splice(+b.dataset.i,1); render(); } else if(e.target===box){ inp.focus(); } });
+  inp.addEventListener('input', ()=>{ if(/[,，、;；\n]/.test(inp.value)) commit(inp.value); });
+  inp.addEventListener('paste', e=>{ const t=(e.clipboardData||window.clipboardData).getData('text'); if(t && /[\n,，、;；]/.test(t)){ e.preventDefault(); commit(t); } });
+  inp.addEventListener('keydown', e=>{ if(e.defaultPrevented) return;
+    if(e.key==='Enter'){ e.preventDefault(); commit(inp.value); }
+    else if(e.key==='Backspace' && !inp.value && tags.length){ tags.pop(); render(); } });
+  return { ok:()=>tags.filter(t=>t.ok).map(t=>t.name), bad:()=>tags.filter(t=>!t.ok).map(t=>t.name), clear:()=>{ tags=[]; render(); } };
+}
+/* 名单批量解锁/锁定（单个切换在卡片按钮；胶囊名单见 tagBox） */
+const rcTags = tagBox('rcChipsBox','rcChipIn','rcSug', ()=>RECIPES.map(r=>r[0]));
+suggestAttach($('rcSearch'), $('rcSearchSug'), ()=>RECIPES.map(r=>r[0]), n=>{ $('rcSearch').value=n; rcState.q=n; rcRender(); });
 function rcBulk(lock){
-  const names = ($('rcList').value||'').split(/[\n,，、;；\s]+/).map(s=>s.trim()).filter(Boolean);
-  const known = new Set(RECIPES.map(r=>r[0]));
-  const hit=[], miss=[];
-  names.forEach(n=>{ if(known.has(n)){ hit.push(n); lock?unlSet.delete(n):unlSet.add(n); } else miss.push(n); });
-  rcSave(); rcAll();
+  const hit=rcTags.ok(), miss=rcTags.bad();
+  if(!hit.length){ $('rcBulkMsg').innerHTML='<span>'+(miss.length?'名单均未识别：'+esc(miss.slice(0,6).join('、'))+(miss.length>6?'…':''):'先输入菜名成胶囊（回车 / 逗号 / 粘贴名单）')+'</span>'; return; }
+  hit.forEach(n=>{ lock?unlSet.delete(n):unlSet.add(n); });
+  rcSave(); rcAll(); rcTags.clear();
   $('rcBulkMsg').innerHTML = '<span>'+(lock?'锁定':'解锁')+' '+hit.length+' 道'+(miss.length?'；未识别 '+miss.length+' 个：'+esc(miss.slice(0,6).join('、'))+(miss.length>6?'…':''):'')+'</span>';
 }
 $('rcBulkUn').onclick = ()=>rcBulk(false);
@@ -799,11 +845,13 @@ $('fPath').onclick = e=>{ const b=e.target.closest('[data-f]'); if(!b) return; f
 $('fbGrid').onclick = e=>{ const b=e.target.closest('[data-fun]'); if(!b) return; const n=b.dataset.fun; fSet.has(n)?fSet.delete(n):fSet.add(n); rcSave(); fAll(); };
 $('fSearch').addEventListener('input', e=>{ fState.q=e.target.value; fRender(); });
 $('fbSearch').addEventListener('input', e=>{ fbState.q=e.target.value; fbRender(); });
+const fbTags = tagBox('fbChipsBox','fbChipIn','fbSug', ()=>FLOWERS.map(f=>f[0]));
+suggestAttach($('fbSearch'), $('fbSearchSug'), ()=>FLOWERS.map(f=>f[0]), n=>{ $('fbSearch').value=n; fbState.q=n; fbRender(); });
 function fBulk(lock){
-  const names=($('fbList').value||'').split(/[\n,，、;；\s]+/).map(s=>s.trim()).filter(Boolean);
-  const hit=[], miss=[];
-  names.forEach(n=>{ if(F_MAP[n]){ hit.push(n); lock?fSet.delete(n):fSet.add(n); } else miss.push(n); });
-  rcSave(); fAll();
+  const hit=fbTags.ok(), miss=fbTags.bad();
+  if(!hit.length){ $('fbBulkMsg').innerHTML='<span>'+(miss.length?'名单均未识别：'+esc(miss.slice(0,6).join('、'))+(miss.length>6?'…':''):'先输入花名成胶囊（回车 / 逗号 / 粘贴名单）')+'</span>'; return; }
+  hit.forEach(n=>{ lock?fSet.delete(n):fSet.add(n); });
+  rcSave(); fAll(); fbTags.clear();
   $('fbBulkMsg').innerHTML='<span>'+(lock?'锁定':'解锁')+' '+hit.length+' 花'+(miss.length?'；未识别 '+miss.length+' 个：'+esc(miss.slice(0,6).join('、'))+(miss.length>6?'…':''):'')+'</span>';
 }
 $('fbBulkUn').onclick = ()=>fBulk(false);
